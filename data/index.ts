@@ -242,7 +242,7 @@ export const projects = [
       "/mysql.webp",
       "/livewire.webp",
     ],
-    link: "https://smoothic.companyprojectsector21.com",
+    link: "https://smoothic.tiodev.id",
     slug: "smoothic-aesthetic-clinic",
     category: "Healthcare & Beauty",
     year: "2026",
