@@ -163,7 +163,7 @@ export const projects = [
       "/mysql.webp",
       "/livewire.webp",
     ],
-    link: "https://travelindo.companyprojectsector21.com",
+    link: "https://youtravel.tiodev.id",
     slug: "youtravel-tour-booking",
     category: "Travel & Tourism",
     year: "2026",
