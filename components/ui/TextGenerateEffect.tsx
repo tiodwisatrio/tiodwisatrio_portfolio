@@ -16,7 +16,7 @@ export function TextGenerateEffect({
           <span
             className={cn(
               "hero-word",
-              index > 3 ? "text-purple" : "text-black dark:text-white",
+              index > 3 ? "text-purple" : "text-white",
             )}
             style={{ animationDelay: `${index * 24}ms` }}
           >

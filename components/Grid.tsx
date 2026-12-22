@@ -4,7 +4,7 @@ import { BentoGrid, BentoGridItem } from "./ui/BentoGrid";
 const Grid = () => {
   return (
     <section id="about">
-      <BentoGrid className="w-full py-10 md:py-20">
+      <BentoGrid className="w-full pt-4 pb-10 md:pt-6 md:pb-20">
         {gridItems &&
           Array.isArray(gridItems) &&
           gridItems.length > 0 &&

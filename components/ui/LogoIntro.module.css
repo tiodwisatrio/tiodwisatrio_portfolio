@@ -26,10 +26,6 @@
   animation: hide var(--intro-end) step-end forwards;
 }
 
-:global(html.light) .intro {
-  --ink: #132160;
-}
-
 .intro[hidden] {
   display: none;
 }
@@ -122,10 +118,6 @@
 .word {
   display: block;
   animation: reveal-word var(--word-time) cubic-bezier(.22, .76, .24, 1) both;
-}
-
-:global(html.light) .wordmark {
-  animation: match-navbar .46s ease-in-out var(--depart) both;
 }
 
 .signature,
@@ -229,11 +221,6 @@
   from { transform: translate(-.12em, .88em); opacity: 0; }
   62% { opacity: 1; }
   to { transform: translate(0, 0); opacity: 1; }
-}
-
-@keyframes match-navbar {
-  from { color: var(--ink); }
-  to { color: white; }
 }
 
 @keyframes drift {
