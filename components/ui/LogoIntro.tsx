@@ -10,19 +10,29 @@ export function LogoIntro() {
   const stageRef = useRef<HTMLDivElement>(null);
   const lockupRef = useRef<HTMLDivElement>(null);
   const stopTracking = useRef<() => void>(() => {});
+  const unlockIntroScroll = useRef<() => void>(() => {});
 
   useEffect(() => {
     const intro = introRef.current;
     if (!intro) return;
 
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    const previousPaddingRight = root.style.paddingRight;
+    let locked = false;
+
+    const unlockScroll = () => {
+      if (!locked) return;
+      root.style.overflow = previousOverflow;
+      root.style.paddingRight = previousPaddingRight;
+      locked = false;
+    };
+    unlockIntroScroll.current = unlockScroll;
     const dismiss = () => {
       intro.hidden = true;
+      unlockScroll();
       stopTracking.current();
-      window.removeEventListener("scroll", dismissOnScroll);
       document.removeEventListener("focusin", dismissOnKeyboardFocus);
-    };
-    const dismissOnScroll = () => {
-      if (window.scrollY >= 12) dismiss();
     };
     const dismissOnKeyboardFocus = (event: FocusEvent) => {
       if (event.target instanceof Element && event.target.matches(":focus-visible")) {
@@ -30,13 +40,20 @@ export function LogoIntro() {
       }
     };
 
-    dismissOnScroll();
-    if (!intro.hidden) {
-      window.addEventListener("scroll", dismissOnScroll, { passive: true });
+    if (window.scrollY >= 12 || window.location.pathname !== "/" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      dismiss();
+    } else {
+      const scrollbarWidth = window.innerWidth - root.clientWidth;
+      if (scrollbarWidth > 0) {
+        root.style.paddingRight = `${parseFloat(getComputedStyle(root).paddingRight) + scrollbarWidth}px`;
+      }
+      root.style.overflow = "hidden";
+      locked = true;
       document.addEventListener("focusin", dismissOnKeyboardFocus);
     }
     return () => {
-      window.removeEventListener("scroll", dismissOnScroll);
+      unlockScroll();
       document.removeEventListener("focusin", dismissOnKeyboardFocus);
       stopTracking.current();
     };
@@ -84,7 +101,17 @@ export function LogoIntro() {
   }
 
   return (
-    <div ref={introRef} className={styles.intro} data-site-intro aria-hidden="true">
+    <div
+      ref={introRef}
+      className={styles.intro}
+      data-site-intro
+      aria-hidden="true"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) {
+          unlockIntroScroll.current();
+        }
+      }}
+    >
       <div ref={stageRef} className={styles.stage}>
         <div
           className={styles.flight}
