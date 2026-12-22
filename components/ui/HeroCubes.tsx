@@ -52,9 +52,9 @@ export function HeroCubes() {
           variant="isometric"
           className="motion-safe:animate-[hero-cubes-in_1.4s_ease-out_both]"
           cellSize={110}
-          topColor="#080f2b"
-          leftColor="#05091c"
-          rightColor="#0c1535"
+          topColor="#0c1635"
+          leftColor="#070d24"
+          rightColor="#111d40"
           glowColor="#1d4ed8"
           glow={0.35}
           amplitude={0.55}

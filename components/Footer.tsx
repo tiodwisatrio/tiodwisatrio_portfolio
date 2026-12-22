@@ -28,7 +28,7 @@ const Footer = () => {
   return (
     <footer className="w-full pt-10 md:pt-20 pb-10" id="contact">
       {/* Floating WhatsApp Button */}
-      <div className={`fixed bottom-28 right-6 z-50 ${heroVisible ? "max-sm:invisible" : ""}`}>
+      <div className="floating-action floating-action-whatsapp fixed bottom-28 right-6 z-50" data-hero-visible={heroVisible}>
         <span className="absolute inline-flex w-14 h-14 rounded-full bg-green-400 animate-wa-ping" />
         <a
           href="https://wa.me/6288972061745"
@@ -42,13 +42,15 @@ const Footer = () => {
       </div>
 
       {/* Floating Back to Top Button */}
-      <button
-        onClick={scrollToTop}
-        className={`fixed bottom-10 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900 ${heroVisible ? "max-sm:invisible" : ""}`}
-        aria-label="Back to top"
-      >
-        <FaArrowUp className="text-white text-2xl" />
-      </button>
+      <div className="floating-action floating-action-top fixed bottom-10 right-6 z-50" data-hero-visible={heroVisible}>
+        <button
+          onClick={scrollToTop}
+          className="flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900"
+          aria-label="Back to top"
+        >
+          <FaArrowUp className="text-white text-2xl" />
+        </button>
+      </div>
 
       <div className="flex mt-16 space-y-5 md:flex-row flex-col justify-between items-center">
         <p className="md:text-base text-sm md:font-normal font-light">
