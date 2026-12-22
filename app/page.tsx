@@ -4,13 +4,9 @@ import { navItems } from "@/data";
 import dynamic from "next/dynamic";
 import Hero from "@/components/Hero";
 import Footer from "@/components/Footer";
+import Grid from "@/components/Grid";
 
-// Dynamic imports with loading states to reduce initial bundle
-// Grid contains Globe (Three.js) - must be lazy loaded!
-const Grid = dynamic(() => import("@/components/Grid"), {
-  ssr: false,
-  loading: () => <div className="py-20 h-screen animate-pulse bg-black-100" />,
-});
+// The grid renders its first image with the page. The globe loads independently.
 const Approach = dynamic(() => import("@/components/Approach"), {
   ssr: false,
   loading: () => <div className="py-20 h-screen" />,

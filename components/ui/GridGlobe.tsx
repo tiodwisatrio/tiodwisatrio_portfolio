@@ -9,23 +9,34 @@ const World = dynamic(() => import("./Globe").then((m) => m.World), {
 });
 
 // three.js plus the hex tessellation costs several seconds of main thread.
-// Hold it back until the browser reports idle so it never competes with
-// hydration or the LCP paint.
+// Wait for the intro and then let the browser schedule the 3D work.
 function useIdle(active: boolean) {
   const [idle, setIdle] = React.useState(false);
 
   React.useEffect(() => {
     if (!active || idle) return;
 
-    if (typeof window.requestIdleCallback !== "function") {
-      const timer = window.setTimeout(() => setIdle(true), 1500);
-      return () => window.clearTimeout(timer);
-    }
+    let cancelled = false;
+    let cancelIdle = () => {};
+    const intro = document.querySelector("[data-site-intro]");
+    const animations = intro?.getAnimations?.() ?? [];
 
-    const handle = window.requestIdleCallback(() => setIdle(true), {
-      timeout: 3000,
+    Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (cancelled) return;
+
+      if (typeof window.requestIdleCallback === "function") {
+        const handle = window.requestIdleCallback(() => setIdle(true), { timeout: 3000 });
+        cancelIdle = () => window.cancelIdleCallback(handle);
+      } else {
+        const timer = window.setTimeout(() => setIdle(true), 1500);
+        cancelIdle = () => window.clearTimeout(timer);
+      }
     });
-    return () => window.cancelIdleCallback(handle);
+
+    return () => {
+      cancelled = true;
+      cancelIdle();
+    };
   }, [active, idle]);
 
   return idle;
@@ -420,15 +431,8 @@ const GridGlobe = () => {
 
   // Tracked continuously, not frozen: it both gates the initial mount and
   // parks the render loop again once the globe scrolls away.
-  const [containerRef, isVisible] = useIntersectionObserver({
-    rootMargin: "300px",
-  });
-  const [wasVisible, setWasVisible] = React.useState(false);
-  React.useEffect(() => {
-    if (isVisible) setWasVisible(true);
-  }, [isVisible]);
-
-  const shouldRender = useIdle(wasVisible);
+  const [containerRef, isVisible] = useIntersectionObserver();
+  const shouldRender = useIdle(isVisible);
 
   return (
     // remove dark:bg-black bg-white h-screen md:h-auto  w-full flex-row py-20

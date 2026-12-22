@@ -80,26 +80,23 @@ export const BentoGridItem = ({
       {/* add img divs */}
       <div className={`${id === 6 && "flex justify-center"} h-full`}>
         <div className="w-full h-full absolute">
-          {img &&
-            (id === 1 ? (
-              <Image
-                src={img}
-                alt={img}
-                width={400}
-                height={300}
-                className={cn(imgClassName, "object-cover object-center ")}
-                priority
-              />
-            ) : (
-              <Image
-                src={img}
-                alt={img}
-                width={400}
-                height={300}
-                className={cn(imgClassName, "object-cover object-center ")}
-                loading="lazy"
-              />
-            ))}
+          {img && (
+            <Image
+              src={img}
+              alt={img}
+              width={400}
+              height={300}
+              sizes={
+                id === 1
+                  ? "(min-width: 1360px) 752px, (min-width: 1024px) 56vw, (min-width: 640px) calc(100vw - 82px), calc(100vw - 42px)"
+                  : id === 5
+                    ? "(min-width: 768px) 384px, 240px"
+                    : "(min-width: 1280px) 400px, (min-width: 768px) 36vw, calc(100vw - 42px)"
+              }
+              className={cn(imgClassName, "object-cover object-center")}
+              loading="lazy"
+            />
+          )}
         </div>
         <div
           className={`absolute right-0 -bottom-5 ${
@@ -112,6 +109,7 @@ export const BentoGridItem = ({
               alt={spareImg}
               width={220}
               height={220}
+              sizes={id === 5 ? "(min-width: 1360px) 624px, (min-width: 768px) 47vw, calc(100vw - 42px)" : "220px"}
               className="object-cover object-center w-full h-full"
               loading="lazy"
             />

@@ -196,13 +196,6 @@ export default function RootLayout({
         <link rel="icon" href="/fav_logo_tio.png" type="image/x-icon" />
 
         <link rel="apple-touch-icon" href="/logo_tio.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-        <link
-          rel="preconnect"
-          href="https://o4506813739368448.ingest.us.sentry.io"
-          crossOrigin="anonymous"
-        />
         {/* Structured Data for SEO */}
         <script
           type="application/ld+json"

@@ -1,11 +1,26 @@
 "use client";
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CanvasRevealEffect } from "./ui/CanvasRevealEffect";
+import dynamic from "next/dynamic";
+import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
+
+const CanvasRevealEffect = dynamic(
+  () => import("./ui/CanvasRevealEffect").then((module) => module.CanvasRevealEffect),
+  { ssr: false },
+);
 
 const Approach = () => {
+  const [sectionRef, isNear] = useIntersectionObserver({
+    rootMargin: "240px",
+    freezeOnceVisible: true,
+  });
+
+  React.useEffect(() => {
+    if (isNear) void import("./ui/CanvasRevealEffect").catch(() => {});
+  }, [isNear]);
+
   return (
-    <section className="w-full py-10 md:py-20">
+    <section ref={sectionRef as React.RefObject<HTMLElement>} className="w-full py-10 md:py-20">
       <h1 className="heading">
         My <span className="text-purple">Approach</span>
       </h1>

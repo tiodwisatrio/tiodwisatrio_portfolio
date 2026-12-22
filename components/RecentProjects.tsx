@@ -1,16 +1,13 @@
 "use client";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import { FaLocationArrow } from "react-icons/fa6";
 import { projects } from "@/data";
 import { motion } from "framer-motion";
+import { PinContainer } from "./ui/Pin";
+
+const cardImageSizes = "(min-width: 640px) 384px, 80vw";
 
 const RecentProjects = () => {
-  const PinContainer = dynamic(
-    () => import("./ui/Pin").then((mod) => mod.PinContainer),
-    { ssr: false },
-  );
-
   return (
     <div id="projects" className="py-10 md:py-20">
       <motion.h1
@@ -51,6 +48,7 @@ const RecentProjects = () => {
                       src="/bg.png"
                       alt="Background image"
                       fill
+                      sizes={cardImageSizes}
                       className="object-cover"
                       loading="lazy"
                     />
@@ -60,6 +58,7 @@ const RecentProjects = () => {
                     src={item.img}
                     alt={`${item.title} project cover`}
                     fill
+                    sizes={cardImageSizes}
                     className="z-10 object-cover object-top"
                     loading="lazy"
                   />

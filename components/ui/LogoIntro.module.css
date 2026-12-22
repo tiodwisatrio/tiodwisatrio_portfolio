@@ -1,0 +1,273 @@
+:global(body):has(.intro) {
+  --blend-start: 2.48s;
+  --blend-time: .62s;
+  --blend-ease: cubic-bezier(.4, 0, .22, 1);
+  --compose-start: 3.12s;
+  --compose-time: .42s;
+  --compose-ease: cubic-bezier(.3, .04, .18, 1);
+  --word-start: calc(var(--compose-start) + .22s);
+  --word-time: .48s;
+  --word-stagger: .13s;
+  --read-time: .3s;
+  --depart: calc(var(--word-start) + 2 * var(--word-stagger) + var(--word-time) + var(--read-time));
+  --flight-time: .8s;
+  --intro-end: calc(var(--depart) + var(--flight-time));
+}
+
+.intro {
+  --stage-size: 3.25rem;
+  --ink: #dee7ff;
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + 1.5rem);
+  height: var(--stage-size);
+  z-index: 6000;
+  pointer-events: none;
+  animation: hide var(--intro-end) step-end forwards;
+}
+
+:global(html.light) .intro {
+  --ink: #132160;
+}
+
+.intro[hidden] {
+  display: none;
+}
+
+:global(body):has(:focus-visible) .intro {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(body):not(:has(:focus-visible)):has(.intro:not([hidden])) :global([data-intro-nav-surface]) {
+    animation: nav-surface-in .24s ease-out calc(var(--intro-end) - .24s) backwards;
+  }
+
+  :global(body):not(:has(:focus-visible)):has(.intro:not([hidden])) :global([data-intro-destination]) {
+    animation: nav-brand-ready 1ms step-end var(--intro-end) backwards;
+  }
+
+  :global(body):not(:has(:focus-visible)):has(.intro:not([hidden])) :global([data-intro-nav-item]) {
+    animation: nav-item-in .26s cubic-bezier(.2, .75, .3, 1)
+      calc(var(--intro-end) + .06s + var(--nav-entry-index, 0) * .075s) backwards;
+  }
+}
+
+.stage {
+  --symbol-size: calc(var(--stage-size) * .82);
+  --word-size: .4375;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--stage-size);
+  aspect-ratio: 1;
+}
+
+@media (min-width: 768px) {
+  .stage {
+    --word-size: .5;
+  }
+}
+
+.flight {
+  position: absolute;
+  inset: 0;
+  animation: drift var(--flight-time) cubic-bezier(.43, .03, .3, 1) var(--depart) both;
+}
+
+.mark {
+  position: absolute;
+  inset: 0;
+  animation: settle var(--flight-time) cubic-bezier(.51, .04, .34, 1) var(--depart) both;
+}
+
+.intro[data-docking] .flight {
+  --arrival-opacity: 1;
+}
+
+.lockup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--symbol-size) / 4);
+  width: max-content;
+  animation: center-lockup var(--compose-time) var(--compose-ease) var(--compose-start) both;
+}
+
+.symbol {
+  position: relative;
+  width: var(--symbol-size);
+  aspect-ratio: 1;
+  animation: size-symbol var(--compose-time) var(--compose-ease) var(--compose-start) both;
+}
+
+.wordmark {
+  color: white;
+  font-size: calc(var(--symbol-size) * var(--word-size));
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wordWindow {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+}
+
+.word {
+  display: block;
+  animation: reveal-word var(--word-time) cubic-bezier(.22, .76, .24, 1) both;
+}
+
+:global(html.light) .wordmark {
+  animation: match-navbar .46s ease-in-out var(--depart) both;
+}
+
+.signature,
+.badge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.signature {
+  color: var(--ink);
+  animation: dissolve var(--blend-time) ease-in-out var(--blend-start) both;
+}
+
+.trace {
+  stroke-dasharray: 1 1;
+  animation: write var(--stroke-time) cubic-bezier(.45, .04, .22, .99) var(--stroke-delay) both;
+}
+
+.trace[data-stroke="stem"] {
+  --stroke-time: .74s;
+  --stroke-delay: .15s;
+}
+
+.trace[data-stroke="cross"] {
+  --stroke-time: .60s;
+  --stroke-delay: .95s;
+}
+
+.trace[data-stroke="ring"] {
+  --stroke-time: .84s;
+  --stroke-delay: 1.64s;
+}
+
+.badge [data-logo-part="disc"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fill-disc var(--blend-time) var(--blend-ease) var(--blend-start) both;
+}
+
+.badge [data-logo-part="ring"] {
+  animation: form-ring var(--blend-time) var(--blend-ease) var(--blend-start) both;
+}
+
+.badge [data-logo-part="stem"],
+.badge [data-logo-part="bar"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: form-letter var(--blend-time) var(--blend-ease) var(--blend-start) both;
+}
+
+.badge [data-logo-part="stem"] {
+  --ink-shape: translate(-5px, -5px) rotate(3deg) scale(.19, .91);
+}
+
+.badge [data-logo-part="bar"] {
+  --ink-shape: translate(-2px, -9px) rotate(-5deg) scale(1, .17);
+}
+
+@keyframes write {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes fill-disc {
+  from { transform: scale(.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes form-ring {
+  from { cx: 294px; cy: 283px; r: 249px; stroke-width: 5px; opacity: 0; }
+  57% { cx: 290px; cy: 287px; r: 255px; stroke-width: 34px; opacity: .83; }
+  to { cx: 288px; cy: 288px; r: 269px; stroke-width: 38px; opacity: 1; }
+}
+
+@keyframes form-letter {
+  from { transform: var(--ink-shape); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes dissolve {
+  from { opacity: 1; }
+  24% { opacity: .88; }
+  to { opacity: 0; }
+}
+
+@keyframes center-lockup {
+  from { transform: translate(calc(var(--stage-size) / -2), -50%); }
+  to { transform: translate(-50%, -50%); }
+}
+
+@keyframes size-symbol {
+  from { width: var(--stage-size); }
+  to { width: var(--symbol-size); }
+}
+
+@keyframes reveal-word {
+  from { transform: translate(-.12em, .88em); opacity: 0; }
+  62% { opacity: 1; }
+  to { transform: translate(0, 0); opacity: 1; }
+}
+
+@keyframes match-navbar {
+  from { color: var(--ink); }
+  to { color: white; }
+}
+
+@keyframes drift {
+  from { transform: translateX(0); opacity: 1; }
+  78% { opacity: 1; }
+  to { transform: translateX(var(--dock-x, 0px)); opacity: var(--arrival-opacity, 0); }
+}
+
+@keyframes settle {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(var(--dock-y, -50px)) scale(var(--dock-scale, .36)); }
+}
+
+@keyframes hide {
+  to { visibility: hidden; }
+}
+
+@keyframes nav-surface-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nav-brand-ready {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+
+@keyframes nav-item-in {
+  from { visibility: hidden; opacity: 0; translate: 0 .375rem; }
+  to { visibility: visible; opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}

@@ -44,6 +44,30 @@ body {
   animation: wa-ping 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word {
+    display: inline-block;
+    animation: hero-word-in .36s cubic-bezier(.22, .68, .32, 1) both;
+  }
+}
+
+@keyframes hero-word-in {
+  from { transform: translateY(.12em); }
+  to { transform: translateY(0); }
+}
+
+.project-pin-ripple {
+  opacity: 0;
+  animation: project-pin-ripple 6s ease-in-out infinite both paused;
+}
+
+@keyframes project-pin-ripple {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+  33% { opacity: 1; }
+  66% { opacity: .5; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
 /* Smooth animations and reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,

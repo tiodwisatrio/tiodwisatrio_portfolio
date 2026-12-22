@@ -10,7 +10,7 @@ const nextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 480],
     minimumCacheTTL: 60 * 60 * 24 * 365, // 1 year
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
@@ -28,65 +28,6 @@ const nextConfig = {
     "@react-three/fiber",
     "@react-three/drei",
   ],
-
-  // Webpack optimization
-  webpack: (config, { dev, isServer }) => {
-    // Production optimizations only
-    if (!dev && !isServer) {
-      // Enable tree-shaking for better dead code elimination
-      config.optimization.usedExports = true;
-      config.optimization.sideEffects = false;
-
-      config.optimization = {
-        ...config.optimization,
-        moduleIds: "deterministic",
-        splitChunks: {
-          chunks: "all",
-          cacheGroups: {
-            default: false,
-            vendors: false,
-            // Vendor chunk for react/react-dom
-            framework: {
-              name: "framework",
-              chunks: "all",
-              test: /(?<!node_modules.*)[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
-              priority: 40,
-              enforce: true,
-            },
-            // Separate chunk for three.js and 3D libraries
-            three: {
-              name: "three",
-              test: /[\\/]node_modules[\\/](three|three-globe|@react-three)[\\/]/,
-              priority: 30,
-              reuseExistingChunk: true,
-            },
-            // Separate chunk for framer-motion
-            animations: {
-              name: "animations",
-              test: /[\\/]node_modules[\\/](framer-motion)[\\/]/,
-              priority: 25,
-              reuseExistingChunk: true,
-            },
-            // Common vendor chunk
-            lib: {
-              test: /[\\/]node_modules[\\/]/,
-              name: "lib",
-              priority: 20,
-              minChunks: 2,
-              reuseExistingChunk: true,
-            },
-            // Commons chunk for shared code
-            commons: {
-              name: "commons",
-              minChunks: 2,
-              priority: 10,
-            },
-          },
-        },
-      };
-    }
-    return config;
-  },
 
   // Experimental features for better performance
   experimental: {

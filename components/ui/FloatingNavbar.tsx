@@ -10,8 +10,8 @@ import {
   type Easing,
 } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { TioLogo, TIO_NAME } from "./TioLogo";
 
 const sectionIdFromLink = (link: string) =>
   link === "/" ? "home" : link.replace(/^\//, "");
@@ -254,6 +254,7 @@ export const FloatingNav = ({
         )}
       >
         <div
+          data-intro-nav-surface
           className="flex items-center justify-between gap-4 py-3 px-4 md:px-6 rounded-3xl"
           style={{
             backdropFilter: "blur(16px) saturate(180%)",
@@ -265,26 +266,22 @@ export const FloatingNav = ({
         >
           {/* Logo + name */}
           <Link
+            data-intro-destination
             href="/"
+            prefetch={false}
             onClick={(e) => handleNavClick(e, "/")}
             className="flex items-center gap-2 shrink-0"
           >
-            <Image
-              src="/logo_tio.png"
-              alt="Tio logo"
-              width={32}
-              height={32}
-              className="rounded-full"
-            />
-            <span className="block text-white font-semibold text-sm md:text-base">
-              Tio
+            <TioLogo className="block shrink-0" />
+            <span className="block whitespace-nowrap text-white font-semibold text-sm leading-none md:text-base md:leading-none">
+              {TIO_NAME}
             </span>
           </Link>
 
           {/* Nav links (desktop) */}
           <div className="hidden md:flex items-center justify-center gap-1 relative">
             {/* Hop indicator track — a fixed 32px band, centered on the row */}
-            <div className="absolute top-1/2 left-0 right-0 h-8 -translate-y-1/2 pointer-events-none">
+            <div data-intro-nav-item className="absolute top-1/2 left-0 right-0 h-8 -translate-y-1/2 pointer-events-none">
               {/* The ball/pill itself */}
               <motion.span
                 className="absolute rounded-full"
@@ -305,10 +302,13 @@ export const FloatingNav = ({
               return (
                 <Link
                   key={`link=${idx}`}
+                  data-intro-nav-item
+                  style={{ "--nav-entry-index": idx } as React.CSSProperties}
                   ref={(el) => {
                     desktopItemRefs.current[idx] = el;
                   }}
                   href={navItem.link}
+                  prefetch={false}
                   onClick={(e) => handleNavClick(e, navItem.link)}
                   className={cn(
                     "relative z-10 px-3 py-1.5 rounded-full text-sm transition-colors !cursor-pointer",
@@ -325,6 +325,8 @@ export const FloatingNav = ({
 
           {/* CTA button (desktop) */}
           <Link
+            data-intro-nav-item
+            style={{ "--nav-entry-index": navItems.length } as React.CSSProperties}
             href="https://wa.me/6288972061745"
             target="_blank"
             rel="noopener noreferrer"
@@ -335,6 +337,7 @@ export const FloatingNav = ({
 
           {/* Hamburger toggle (mobile) — morphs into an X */}
           <button
+            data-intro-nav-item
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             className="md:hidden flex flex-col items-center justify-center gap-[5px] w-9 h-9 rounded-full text-white shrink-0"
@@ -425,6 +428,7 @@ export const FloatingNav = ({
                     >
                       <Link
                         href={navItem.link}
+                        prefetch={false}
                         onClick={(e) => handleNavClick(e, navItem.link)}
                         className={cn(
                           "block text-sm py-2 px-2 rounded-lg transition-colors",
