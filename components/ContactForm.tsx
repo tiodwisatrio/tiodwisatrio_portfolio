@@ -96,7 +96,7 @@ const ContactForm = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            Ready to take <span className="text-purple">your</span> digital
+            Ready to take <span className="text-blue-500">your</span> digital
             presence to the next level?
           </motion.h1>
           <motion.p
@@ -120,7 +120,7 @@ const ContactForm = () => {
             className="relative rounded-3xl border border-white/[0.1] bg-black-100 backdrop-blur-xl overflow-hidden"
           >
             {/* Card gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-br from-purple/5 via-transparent to-blue-500/5 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-blue-500/5 pointer-events-none" />
 
             <div className="relative p-8 md:p-12">
               <form onSubmit={handleSubmit} className="space-y-6">
@@ -137,7 +137,7 @@ const ContactForm = () => {
                       htmlFor="name"
                       className="text-white mb-2 text-sm font-medium flex items-center gap-2"
                     >
-                      {/* <FaUser className="text-purple" /> */}
+                      {/* <FaUser className="text-blue-500" /> */}
                       Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -147,7 +147,7 @@ const ContactForm = () => {
                       value={formData.name}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-purple focus:ring-2 focus:ring-purple/20 transition-all duration-300 hover:border-white/[0.2]"
+                      className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2]"
                       placeholder="John Doe"
                     />
                   </motion.div>
@@ -163,7 +163,7 @@ const ContactForm = () => {
                       htmlFor="email"
                       className="text-white mb-2 text-sm font-medium flex items-center gap-2"
                     >
-                      {/* <FaEnvelope className="text-purple" /> */}
+                      {/* <FaEnvelope className="text-blue-500" /> */}
                       Email <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -173,7 +173,7 @@ const ContactForm = () => {
                       value={formData.email}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-purple focus:ring-2 focus:ring-purple/20 transition-all duration-300 hover:border-white/[0.2]"
+                      className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2]"
                       placeholder="john@example.com"
                     />
                   </motion.div>
@@ -192,7 +192,7 @@ const ContactForm = () => {
                       htmlFor="phone"
                       className="text-white mb-2 text-sm font-medium flex items-center gap-2"
                     >
-                      {/* <FaPhone className="text-purple" /> */}
+                      {/* <FaPhone className="text-blue-500" /> */}
                       Phone/WhatsApp
                     </label>
                     <input
@@ -201,7 +201,7 @@ const ContactForm = () => {
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-purple focus:ring-2 focus:ring-purple/20 transition-all duration-300 hover:border-white/[0.2]"
+                      className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2]"
                       placeholder="+62 888 9720 6174"
                     />
                   </motion.div>
@@ -225,7 +225,7 @@ const ContactForm = () => {
                         name="service"
                         value={formData.service}
                         onChange={handleChange}
-                        className="w-full px-4 py-3.5 pr-12 bg-black-200 border border-white/[0.1] rounded-xl text-white focus:outline-none focus:border-purple focus:ring-2 focus:ring-purple/20 transition-all duration-300 hover:border-white/[0.2] [&>option]:bg-black-200 appearance-none cursor-pointer"
+                        className="w-full px-4 py-3.5 pr-12 bg-black-200 border border-white/[0.1] rounded-xl text-white focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2] [&>option]:bg-black-200 appearance-none cursor-pointer"
                       >
                         <option value="">Select a service</option>
                         <option value="Landing Page">Landing Page</option>
@@ -272,7 +272,7 @@ const ContactForm = () => {
                     htmlFor="message"
                     className="text-white mb-2 text-sm font-medium flex items-center gap-2"
                   >
-                    {/* <FaComment className="text-purple" /> */}
+                    {/* <FaComment className="text-blue-500" /> */}
                     Your Message <span className="text-red-500">*</span>
                   </label>
                   <textarea
@@ -282,7 +282,7 @@ const ContactForm = () => {
                     onChange={handleChange}
                     required
                     rows={6}
-                    className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-purple focus:ring-2 focus:ring-purple/20 transition-all duration-300 resize-none hover:border-white/[0.2]"
+                    className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 resize-none hover:border-white/[0.2]"
                     placeholder="Tell me about your project, goals, and timeline..."
                   />
                 </motion.div>
@@ -318,7 +318,7 @@ const ContactForm = () => {
                     disabled={loading}
                     className="relative inline-flex h-14 overflow-hidden rounded-xl p-[2px] focus:outline-none md:w-80 disabled:opacity-50 disabled:cursor-not-allowed group"
                   >
-                    <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)] group-hover:animate-[spin_1.5s_linear_infinite]" />
+                    <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#60A5FA_0%,#1E3A8A_50%,#60A5FA_100%)] group-hover:animate-[spin_1.5s_linear_infinite]" />
                     <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-xl bg-slate-950 px-8 text-base font-medium text-white backdrop-blur-3xl gap-3 transition-all group-hover:bg-slate-900">
                       {loading ? (
                         <>

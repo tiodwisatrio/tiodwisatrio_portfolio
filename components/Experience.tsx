@@ -14,7 +14,7 @@ const Experience = () => {
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
       >
-        My <span className="text-purple">Services</span>
+        My <span className="text-blue-500">Services</span>
       </motion.h1>
 
       <div className="w-full mt-12 grid lg:grid-cols-4 grid-cols-1 gap-10">

@@ -126,7 +126,7 @@ export const InfiniteMovingCards = ({
                 <div className="relative z-20 mt-6 flex flex-row items-center">
                   {/* add this div for the profile img */}
                   <div className="me-3">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-900 to-blue-600 flex items-center justify-center">
                       👤
                     </div>
                   </div>

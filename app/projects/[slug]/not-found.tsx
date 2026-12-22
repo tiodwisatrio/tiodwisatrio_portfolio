@@ -14,7 +14,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/projects"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-purple hover:bg-purple/80 text-white rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-blue-800 hover:bg-blue-700 text-white rounded-lg transition-colors"
         >
           <FaArrowLeft />
           <span>Back to Projects</span>

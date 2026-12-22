@@ -55,7 +55,7 @@ export function HeroCubes() {
           topColor="#080f2b"
           leftColor="#05091c"
           rightColor="#0c1535"
-          glowColor="#493b9b"
+          glowColor="#1d4ed8"
           glow={0.35}
           amplitude={0.55}
           idleRipples

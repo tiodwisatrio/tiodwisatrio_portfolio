@@ -27,7 +27,7 @@ const Footer = () => {
       {/* Floating Back to Top Button */}
       <button
         onClick={scrollToTop}
-        className="fixed bottom-10 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-900 via-indigo-700 to-purple-600"
+        className="fixed bottom-10 right-6 z-50 flex items-center justify-center w-14 h-14 rounded-full shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900"
         aria-label="Back to top"
       >
         <FaArrowUp className="text-white text-2xl" />

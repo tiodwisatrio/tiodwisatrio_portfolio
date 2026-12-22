@@ -18,7 +18,7 @@ const RecentProjects = () => {
         transition={{ duration: 0.5 }}
       >
         A small selection of{" "}
-        <span className="text-purple">recent projects</span>
+        <span className="text-blue-500">recent projects</span>
       </motion.h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-1 md:gap-y-16 mt-10 px-4 justify-items-center">
@@ -116,10 +116,10 @@ const RecentProjects = () => {
                   </div>
 
                   <div className="flex justify-center items-center">
-                    <p className="flex lg:text-xl md:text-xs text-sm text-purple">
+                    <p className="flex lg:text-xl md:text-xs text-sm text-blue-500">
                       View Details
                     </p>
-                    <FaLocationArrow className="ms-3" color="#CBACF9" />
+                    <FaLocationArrow className="ms-3" color="#3B82F6" />
                   </div>
                 </div>
               </PinContainer>

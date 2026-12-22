@@ -16,9 +16,9 @@ import { TioLogo, TIO_NAME } from "./TioLogo";
 const sectionIdFromLink = (link: string) =>
   link === "/" ? "home" : link.replace(/^\//, "");
 
-// Matches the "Let's Discuss" CTA button (from-blue-900 via-indigo-700 to-purple-600)
+// Matches the blue gradient used by the CTA button.
 const indicatorGradient =
-  "linear-gradient(135deg, #1e3a8a 0%, #4338ca 50%, #0b0b71 100%)";
+  "linear-gradient(135deg, #172554 0%, #1d4ed8 50%, #1e3a8a 100%)";
 
 const hopTiming = {
   duration: 0.55,
@@ -330,7 +330,7 @@ export const FloatingNav = ({
             href="https://wa.me/6288972061745"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:block shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-900 via-indigo-700 to-purple-600"
+            className="hidden md:block shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900"
           >
             Let&apos;s Discuss
           </Link>
@@ -455,7 +455,7 @@ export const FloatingNav = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setMenuOpen(false)}
-                    className="mt-2 block text-center rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-900 via-indigo-700 to-purple-600"
+                    className="mt-2 block text-center rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900"
                   >
                     Let&apos;s Discuss
                   </Link>

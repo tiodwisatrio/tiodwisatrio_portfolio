@@ -35,7 +35,7 @@ export default function ProjectDetail({ params }: ProjectPageProps) {
         >
           <Link
             href="/projects"
-            className="inline-flex items-center gap-2 text-purple hover:text-purple/80 transition-colors mb-8"
+            className="inline-flex items-center gap-2 text-blue-500 hover:text-blue-500/80 transition-colors mb-8"
           >
             <FaArrowLeft />
             <span>Back to Projects</span>
@@ -50,7 +50,7 @@ export default function ProjectDetail({ params }: ProjectPageProps) {
           transition={{ duration: 0.5, delay: 0.1 }}
         >
           <div className="flex flex-wrap items-center gap-4 mb-4">
-            <span className="px-4 py-2 bg-purple/20 text-purple rounded-full text-sm">
+            <span className="px-4 py-2 bg-blue-600/20 text-blue-500 rounded-full text-sm">
               {project.category}
             </span>
           </div>
@@ -111,7 +111,7 @@ export default function ProjectDetail({ params }: ProjectPageProps) {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.3, delay: 0.4 + index * 0.1 }}
                     >
-                      <span className="text-purple mt-1">•</span>
+                      <span className="text-blue-500 mt-1">•</span>
                       <span>{feature}</span>
                     </motion.li>
                   ))}
@@ -179,7 +179,7 @@ export default function ProjectDetail({ params }: ProjectPageProps) {
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="block bg-gradient-to-br from-blue-900 via-indigo-700 to-purple-600 rounded-2xl p-6 text-center transition-all duration-300"
+              className="block bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900 rounded-2xl p-6 text-center transition-all duration-300"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >
@@ -211,7 +211,7 @@ export default function ProjectDetail({ params }: ProjectPageProps) {
                   transition={{ duration: 0.3, delay: 0.6 + index * 0.1 }}
                 >
                   <Link href={`/projects/${otherProject.slug}`}>
-                    <div className="bg-black-200 rounded-xl overflow-hidden border border-white/[0.1] hover:border-purple/50 transition-all duration-300 group">
+                    <div className="bg-black-200 rounded-xl overflow-hidden border border-white/[0.1] hover:border-blue-400/50 transition-all duration-300 group">
                       <div className="relative h-48">
                         <div
                           className="absolute inset-0"
