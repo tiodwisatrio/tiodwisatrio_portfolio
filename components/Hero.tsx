@@ -1,71 +1,63 @@
 import { memo } from "react";
-import { FaLocationArrow } from "react-icons/fa6";
-import MagicButton from "./MagicButton";
+import { FaArrowRight } from "react-icons/fa6";
 import { HeroCubes } from "./ui/HeroCubes";
 import { LogoIntro } from "./ui/LogoIntro";
 import { TextGenerateEffect } from "./ui/TextGenerateEffect";
-import { socialMedia } from "@/data";
-import Image from "next/image";
 
 const Hero = memo(() => {
   return (
-    <div className="relative flex min-h-svh flex-col justify-center pt-24" id="home">
+    <div className="relative flex min-h-svh flex-col justify-center pt-36 sm:pt-32" id="home">
       <HeroCubes />
 
-      <div className="flex justify-center relative my-16">
+      <div className="relative my-12 flex justify-center sm:my-16">
         <LogoIntro />
-        <div className="relative z-10 max-w-[89vw] md:max-w-2xl lg:max-w-[60vw] flex flex-col items-center justify-center text-white">
-          <p className="uppercase tracking-widest text-[10px] md:text-xs text-center text-blue-100 max-w-96">
-            A Fullstack Web Developer based in Indonesia👨‍💻
+        <div className="relative z-10 flex w-full max-w-[89vw] flex-col items-center justify-center text-white sm:w-auto lg:max-w-[90vw] xl:max-w-[80vw]">
+          <p className="w-full max-w-96 text-center text-[10px] uppercase tracking-widest text-blue-100 sm:w-auto sm:text-xs">
+            A Fullstack Web Developer based in Indonesia.
           </p>
-          <TextGenerateEffect
-            words="Turning Coffee and Chaos Into Real-World Web Solutions"
-            className="text-center text-[32px] md:text-5xl lg:text-6xl"
-          />
-
-          <p className="text-center md:tracking-wider mb-4 text-sm md:text-lg lg:text-2xl">
-            Hi, I’m Tio — I turn messy ideas into functional web apps that
-            actually work, from front-end details to back-end logic.
-          </p>
-
-          <a
-            href="/projects"
-            onClick={(e) => {
-              e.preventDefault();
-              document
-                .getElementById("projects")
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
-              window.history.pushState(null, "", "/projects");
-            }}
-          >
-            <MagicButton
-              title="Show my work"
-              icon={<FaLocationArrow />}
-              position="right"
+          <div className="grid w-full max-w-full justify-items-center sm:w-fit">
+            <TextGenerateEffect
+              words="From Planning To Launching"
+              breakAfter={1}
+              highlightWord="Launching"
+              className="w-full whitespace-nowrap text-center text-[clamp(2rem,10.5vw,9rem)] leading-[1.05]"
             />
-          </a>
-          {/* Social media icons below button */}
-          <div className="flex items-center gap-4 mt-6">
-            {socialMedia &&
-              Array.isArray(socialMedia) &&
-              socialMedia.length > 0 &&
-              socialMedia.map((info) => (
-                <a
-                  key={info.id}
-                  href={info.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 cursor-pointer flex justify-center items-center backdrop-filter backdrop-blur-lg saturate-180 bg-opacity-75 bg-black-200 rounded-lg border border-black-300"
-                >
-                  <Image
-                    src={info.img}
-                    alt="icons"
-                    width={20}
-                    height={20}
-                    loading="lazy"
-                  />
-                </a>
-              ))}
+
+            <p className="mb-4 mt-2 w-0 min-w-full text-center text-sm leading-relaxed [text-wrap:balance] sm:text-base md:text-lg md:tracking-wider lg:text-2xl">
+              Building digital experiences that solve real problems and help
+              businesses grow, combining thoughtful design, reliable development,
+              and attention to detail at every step.
+            </p>
+          </div>
+
+          <div className="mt-7 grid w-full grid-cols-1 items-stretch gap-3 sm:mt-10 sm:max-w-md sm:grid-cols-2 sm:gap-4">
+            <a
+              href="/projects"
+              onClick={(event) => {
+                const section = document.getElementById("projects");
+                if (!section) return;
+                event.preventDefault();
+                section.scrollIntoView({ behavior: "smooth", block: "start" });
+                window.history.pushState(null, "", "/projects");
+              }}
+              className="group relative inline-flex min-h-14 items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900 px-4 text-sm font-semibold text-white shadow-lg transition-[opacity,transform] duration-300 hover:-translate-y-0.5 hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 motion-reduce:transform-none sm:min-h-16 sm:gap-4 sm:px-6"
+            >
+              <span className="whitespace-nowrap">Explore Projects</span>
+              <FaArrowRight aria-hidden="true" className="-rotate-45 shrink-0 text-xs transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 motion-reduce:transform-none" />
+            </a>
+            <a
+              href="/contact"
+              onClick={(event) => {
+                const section = document.querySelector("section#contact");
+                if (!section) return;
+                event.preventDefault();
+                section.scrollIntoView({ behavior: "smooth", block: "start" });
+                window.history.pushState(null, "", "/contact");
+              }}
+              className="group relative inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-blue-400/35 bg-[#080f2b]/80 px-4 text-sm font-semibold text-blue-100 transition-[transform,background-color,border-color] duration-300 hover:-translate-y-0.5 hover:border-blue-400/70 hover:bg-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 motion-reduce:transform-none sm:min-h-16 sm:gap-4 sm:px-6"
+            >
+              <span className="whitespace-nowrap">Start a project</span>
+            </a>
           </div>
         </div>
       </div>

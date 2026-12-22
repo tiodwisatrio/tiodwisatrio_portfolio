@@ -40,10 +40,19 @@ export function LogoIntro() {
       }
     };
 
-    if (window.scrollY >= 12 || window.location.pathname !== "/" ||
+    if (window.location.pathname !== "/" || window.location.hash ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       dismiss();
     } else {
+      const previousScrollBehavior = root.style.getPropertyValue("scroll-behavior");
+      const previousScrollPriority = root.style.getPropertyPriority("scroll-behavior");
+      root.style.setProperty("scroll-behavior", "auto", "important");
+      window.scrollTo(0, 0);
+      if (previousScrollBehavior) {
+        root.style.setProperty("scroll-behavior", previousScrollBehavior, previousScrollPriority);
+      } else {
+        root.style.removeProperty("scroll-behavior");
+      }
       const scrollbarWidth = window.innerWidth - root.clientWidth;
       if (scrollbarWidth > 0) {
         root.style.paddingRight = `${parseFloat(getComputedStyle(root).paddingRight) + scrollbarWidth}px`;
