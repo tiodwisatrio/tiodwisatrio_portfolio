@@ -148,7 +148,7 @@ const ContactForm = () => {
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2]"
-                      placeholder="John Doe"
+                      placeholder="Tio"
                     />
                   </motion.div>
 
@@ -174,7 +174,7 @@ const ContactForm = () => {
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2]"
-                      placeholder="john@example.com"
+                      placeholder="tiodwisatrio@gmail.com"
                     />
                   </motion.div>
                 </div>
