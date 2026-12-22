@@ -4,7 +4,6 @@ import {
   motion,
   animate,
   useMotionValue,
-  AnimatePresence,
   useScroll,
   useMotionValueEvent,
   type Easing,
@@ -12,9 +11,19 @@ import {
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { TioLogo, TIO_NAME } from "./TioLogo";
+import { FiArrowUpRight, FiGrid, FiHome, FiLayers, FiMail, FiUser } from "react-icons/fi";
+import type { IconType } from "react-icons";
 
 const sectionIdFromLink = (link: string) =>
   link === "/" ? "home" : link.replace(/^\//, "");
+
+const mobileIcons: Record<string, IconType> = {
+  home: FiHome,
+  about: FiUser,
+  projects: FiGrid,
+  services: FiLayers,
+  contact: FiMail,
+};
 
 // Matches the blue gradient used by the CTA button.
 const indicatorGradient =
@@ -40,11 +49,9 @@ export const FloatingNav = ({
   const { scrollYProgress } = useScroll();
 
   const [visible, setVisible] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState("home");
 
   const desktopItemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
-  const mobileItemRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   // Desktop indicator motion values — the source of truth is always their
   // *live* value, so a hop triggered mid-flight of the previous one just
@@ -55,19 +62,17 @@ export const FloatingNav = ({
   const dHeight = useMotionValue(32);
   const dY = useMotionValue(0);
 
-  // Mobile indicator motion values
-  const mTop = useMotionValue(0);
-  const mHeight = useMotionValue(0);
-  const mWidth = useMotionValue(0);
-  const mX = useMotionValue(0);
-  const mOpacity = useMotionValue(0.3);
-
   const desktopMounted = useRef(false);
-  const mobileMounted = useRef(false);
   // While a click-triggered smooth scroll is in flight, ignore the
   // observer's transient readings of sections it scrolls past — the
   // clicked target should stay active instead of "passing through" them.
   const suppressObserverRef = useRef(false);
+
+  useEffect(() => {
+    if (!document.getElementById("home") && window.location.pathname.startsWith("/projects/")) {
+      setActiveId("projects");
+    }
+  }, []);
 
   useMotionValueEvent(scrollYProgress, "change", (current) => {
     setVisible(true);
@@ -189,49 +194,19 @@ export const FloatingNav = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIdx]);
 
-  // Mobile: same hop, vertical axis.
-  useEffect(() => {
-    if (!menuOpen) return;
-    const el = mobileItemRefs.current[activeIdx];
-    if (!el) return;
-    const targetTop = el.offsetTop;
-    const targetHeight = el.offsetHeight;
-    const targetWidth = el.offsetWidth;
-
-    if (!mobileMounted.current) {
-      mobileMounted.current = true;
-      mTop.set(targetTop);
-      mHeight.set(targetHeight);
-      mWidth.set(targetWidth);
-      mX.set(0);
-      mOpacity.set(0.3);
-      return;
-    }
-
-    const ballCenterTop = targetTop + targetHeight / 2 - 6;
-
-    animate(mTop, [mTop.get(), ballCenterTop, targetTop], hopTiming);
-    animate(mHeight, [mHeight.get(), 12, targetHeight], hopTiming);
-    animate(mWidth, [mWidth.get(), 12, targetWidth], hopTiming);
-    animate(mX, [0, 14, 0], hopTiming);
-    animate(mOpacity, [0.3, 0.9, 0.3], hopTiming);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeIdx, menuOpen]);
-
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     link: string,
   ) => {
-    setMenuOpen(false);
     // The "home" landmark only exists while the Home page tree is mounted —
     // a reliable check regardless of what pushState has done to the URL bar.
     if (!document.getElementById("home")) return;
-    e.preventDefault();
     const id = sectionIdFromLink(link);
+    const section = document.getElementById(id);
+    if (!section) return;
+    e.preventDefault();
     suppressObserverRef.current = true;
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
     window.history.pushState(null, "", link);
     setActiveId(id);
     // Last-resort safety net: if the target was already fully in view,
@@ -243,7 +218,7 @@ export const FloatingNav = ({
   };
 
   return (
-    <AnimatePresence mode="wait">
+    <>
       <motion.div
         initial={{ opacity: 1, y: -100 }}
         animate={{ y: visible ? 0 : -100, opacity: visible ? 1 : 0 }}
@@ -255,7 +230,7 @@ export const FloatingNav = ({
       >
         <div
           data-intro-nav-surface
-          className="flex items-center justify-between gap-4 py-3 px-4 md:px-6 rounded-3xl"
+          className="flex items-center justify-between gap-2 py-3 px-4 md:gap-4 md:px-6 rounded-3xl"
           style={{
             backdropFilter: "blur(16px) saturate(180%)",
             backgroundColor: "rgba(17, 25, 40, 0.75)",
@@ -330,141 +305,51 @@ export const FloatingNav = ({
             href="https://wa.me/6288972061745"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:block shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900"
+            className="block shrink-0 rounded-full px-3 py-2 text-xs md:px-5 md:py-2.5 md:text-sm font-semibold text-white shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900"
           >
             Let&apos;s Discuss
           </Link>
 
-          {/* Hamburger toggle (mobile) — morphs into an X */}
-          <button
-            data-intro-nav-item
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="md:hidden flex flex-col items-center justify-center gap-[5px] w-9 h-9 rounded-full text-white shrink-0"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-          >
-            <motion.span
-              className="block w-5 h-[2px] rounded-full bg-white"
-              animate={menuOpen ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            />
-            <motion.span
-              className="block w-5 h-[2px] rounded-full bg-white"
-              animate={
-                menuOpen
-                  ? { opacity: 0, scaleX: 0 }
-                  : { opacity: 1, scaleX: 1 }
-              }
-              transition={{ duration: 0.15 }}
-            />
-            <motion.span
-              className="block w-5 h-[2px] rounded-full bg-white"
-              animate={menuOpen ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            />
-          </button>
         </div>
-
-        {/* Mobile menu panel */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              key="mobile-menu"
-              initial={{ opacity: 0, scale: 0.95, y: -12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: -8 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              style={{
-                transformOrigin: "top center",
-                backdropFilter: "blur(16px) saturate(180%)",
-                backgroundColor: "rgba(17, 25, 40, 0.85)",
-                border: "1px solid rgba(255, 255, 255, 0.125)",
-              }}
-              className="md:hidden mt-2 rounded-3xl"
-            >
-              <motion.div
-                className="relative flex flex-col items-stretch gap-1 p-4"
-                initial="hidden"
-                animate="visible"
-                exit="hidden"
-                variants={{
-                  visible: {
-                    transition: { staggerChildren: 0.05, delayChildren: 0.05 },
-                  },
-                  hidden: {
-                    transition: { staggerChildren: 0.03, staggerDirection: -1 },
-                  },
-                }}
-              >
-                {/* Hop indicator for the vertical list */}
-                <motion.span
-                  className="absolute left-4 rounded-lg pointer-events-none"
-                  style={{
-                    background: indicatorGradient,
-                    top: mTop,
-                    height: mHeight,
-                    width: mWidth,
-                    x: mX,
-                    opacity: mOpacity,
-                  }}
-                />
-
-                {navItems.map((navItem: any, idx: number) => {
-                  const id = sectionIdFromLink(navItem.link);
-                  const isActive = activeId === id;
-                  return (
-                    <motion.div
-                      key={`mobile-link=${idx}`}
-                      ref={(el) => {
-                        mobileItemRefs.current[idx] = el;
-                      }}
-                      variants={{
-                        hidden: { opacity: 0, x: -12 },
-                        visible: { opacity: 1, x: 0 },
-                      }}
-                      transition={{ duration: 0.2 }}
-                      className="relative z-10"
-                    >
-                      <Link
-                        href={navItem.link}
-                        prefetch={false}
-                        onClick={(e) => handleNavClick(e, navItem.link)}
-                        className={cn(
-                          "block text-sm py-2 px-2 rounded-lg transition-colors",
-                          isActive
-                            ? "text-white font-medium"
-                            : "text-neutral-200 hover:text-white hover:bg-white/[0.06]",
-                        )}
-                      >
-                        {navItem.name}
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-                <motion.div
-                  className="relative z-10"
-                  variants={{
-                    hidden: { opacity: 0, y: 8 },
-                    visible: { opacity: 1, y: 0 },
-                  }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <Link
-                    href="https://wa.me/6288972061745"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMenuOpen(false)}
-                    className="mt-2 block text-center rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900"
-                  >
-                    Let&apos;s Discuss
-                  </Link>
-                </motion.div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </motion.div>
-    </AnimatePresence>
+
+      <nav
+        aria-label="Mobile navigation"
+        data-intro-nav-item
+        className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-[5000] mx-auto max-w-md rounded-[1.5rem] border border-white/10 bg-[#0b142a]/95 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-xl md:hidden"
+      >
+        <div className="flex items-stretch">
+          {navItems.map((navItem) => {
+            const id = sectionIdFromLink(navItem.link);
+            const isActive = activeId === id;
+            const Icon = mobileIcons[id] ?? FiArrowUpRight;
+
+            return (
+              <Link
+                key={navItem.link}
+                href={navItem.link}
+                prefetch={false}
+                onClick={(event) => handleNavClick(event, navItem.link)}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[10px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400",
+                  isActive ? "text-white" : "text-slate-400 hover:text-white",
+                )}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="mobile-nav-active"
+                    className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-950 via-blue-800 to-blue-900"
+                    transition={{ type: "spring", stiffness: 420, damping: 35 }}
+                  />
+                )}
+                <Icon aria-hidden="true" className="relative h-[18px] w-[18px]" />
+                <span className="relative truncate">{navItem.name}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </>
   );
 };

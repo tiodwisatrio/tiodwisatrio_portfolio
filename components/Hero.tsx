@@ -4,12 +4,25 @@ import { HeroCubes } from "./ui/HeroCubes";
 import { LogoIntro } from "./ui/LogoIntro";
 import { TextGenerateEffect } from "./ui/TextGenerateEffect";
 
+const introSettleStyles = `
+  @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+    body:not(:has(:focus-visible)):has([data-site-intro]:not([hidden])) [data-intro-hero-content] {
+      animation: hero-settle .72s cubic-bezier(.22, .76, .24, 1) var(--intro-end) both;
+    }
+  }
+  @keyframes hero-settle {
+    from { top: 2rem; }
+    to { top: 0; }
+  }
+`;
+
 const Hero = memo(() => {
   return (
-    <div className="relative flex min-h-svh flex-col justify-center pt-36 sm:pt-32" id="home">
+    <div className="relative flex min-h-svh flex-col justify-center pt-24 pb-24 sm:pt-32 sm:pb-0" id="home">
+      <style>{introSettleStyles}</style>
       <HeroCubes />
 
-      <div className="relative my-12 flex justify-center sm:my-16">
+      <div data-intro-hero-content className="relative flex justify-center sm:my-16">
         <LogoIntro />
         <div className="relative z-10 flex w-full max-w-[89vw] flex-col items-center justify-center text-white sm:w-auto lg:max-w-[90vw] xl:max-w-[80vw]">
           <p className="w-full max-w-96 text-center text-[10px] uppercase tracking-widest text-blue-100 sm:w-auto sm:text-xs">

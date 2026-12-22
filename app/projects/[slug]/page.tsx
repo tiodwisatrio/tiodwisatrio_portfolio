@@ -24,7 +24,7 @@ export default function ProjectDetail({ params }: ProjectPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-black-100 py-20">
+    <div className="min-h-screen bg-black-100 pt-20 pb-28 md:py-20">
       <FloatingNav navItems={navItems} />
       <div className="container mx-auto px-4 max-w-7xl">
         {/* Back button */}
