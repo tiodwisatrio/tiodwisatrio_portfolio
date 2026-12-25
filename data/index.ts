@@ -114,7 +114,7 @@ export const projects = [
     id: 2,
     type: 0,
     title: "Sektor 21 - Sangrai Kopi",
-    des: "Situs profil usaha sangrai kopi yang menampilkan cerita, produk, dan budaya kopinya.",
+    des: "Situs profil bisnis sangrai kopi yang menampilkan cerita, produk, dan budaya kopinya.",
     img: "/p_sektor.webp",
     iconLists: [
       "/php.webp",
@@ -125,7 +125,7 @@ export const projects = [
     ],
     link: "https://companyprojectsector21.com",
     slug: "sektor21-roastery-coffee",
-    category: "Profil Usaha",
+    category: "Profil Bisnis",
     year: "2026",
     fullDescription:
       "Sektor 21 Roastery menyediakan biji kopi Arabika dari berbagai daerah di Indonesia untuk konsumen, kafe, dan restoran. Situs ini menyatukan katalog produk, penawaran untuk bisnis, minuman siap saji, dan galeri komunitas kreatif.",
@@ -431,7 +431,7 @@ export const projects = [
 //     iconLists: ["/php.webp", "/laravel.svg", "/tail.svg", "/mysql.webp"],
 //     link: "https://intimuliacahaya.co.id",
 //     slug: "inti-mulia-cahaya-seafood-export",
-//     category: "Profil Usaha",
+//     category: "Profil Bisnis",
 //     year: "2025",
 //     fullDescription:
 //       "PT Inti Mulia Cahaya memasok hasil laut segar dan hidup ke pasar internasional. Situs ini memperkenalkan produk, jaringan cabang, dan kegiatan ekspor perusahaan kepada calon importir.",
@@ -626,7 +626,7 @@ export const workExperience = [
   {
     id: 1,
     title: "Pembuatan Website",
-    desc: "Website untuk memperkenalkan usaha, menjual produk, atau membantu pelanggan melakukan pemesanan.",
+    desc: "Website untuk memperkenalkan bisnis, menjual produk, atau membantu pelanggan melakukan pemesanan.",
     className: "md:col-span-2",
     thumbnail: "/service-palette-1.webp",
   },
@@ -647,7 +647,7 @@ export const workExperience = [
   {
     id: 4,
     title: "Konsultasi Digital",
-    desc: "Diskusikan kebutuhan, pilihan solusi, dan langkah pengembangan yang sesuai dengan tujuan usaha Anda.",
+    desc: "Diskusikan kebutuhan, pilihan solusi, dan langkah pengembangan yang sesuai dengan tujuan bisnis Anda.",
     className: "md:col-span-2",
     thumbnail: "/service-palette-4.webp",
   },

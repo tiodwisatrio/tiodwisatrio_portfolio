@@ -37,7 +37,7 @@ const Hero = memo(() => {
             />
 
             <p className="hero-description mb-4 mt-2 w-0 min-w-full text-center text-[15px] leading-relaxed [text-wrap:balance] sm:text-base md:text-lg md:tracking-wider lg:text-2xl">
-              Saya menyediakan jasa pembuatan website dan sistem digital sesuai kebutuhan bisnis Anda, untuk mempermudah operasional, mengurangi pekerjaan manual, dan mendukung pertumbuhan usaha.
+              Saya menyediakan jasa pembuatan website dan sistem digital sesuai kebutuhan bisnis Anda, untuk mempermudah operasional, mengurangi pekerjaan manual, dan mendukung pertumbuhan bisnis.
             </p>
           </div>
 

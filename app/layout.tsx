@@ -197,7 +197,7 @@ export default function RootLayout({
           itemOffered: {
             "@type": "Service",
             name: "Jasa Pembuatan Website Company Profile",
-            description: "Website profil usaha yang profesional dan responsif untuk memperkenalkan bisnis Anda.",
+            description: "Website profil bisnis yang profesional dan responsif untuk memperkenalkan bisnis Anda.",
           },
         },
         {
@@ -237,7 +237,7 @@ export default function RootLayout({
           itemOffered: {
             "@type": "Service",
             name: "Konsultasi Digital",
-            description: "Diskusi kebutuhan, pilihan solusi, dan langkah pengembangan yang sesuai dengan tujuan usaha Anda.",
+            description: "Diskusi kebutuhan, pilihan solusi, dan langkah pengembangan yang sesuai dengan tujuan bisnis Anda.",
           },
         },
       ],
