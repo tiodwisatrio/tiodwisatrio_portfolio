@@ -6,11 +6,13 @@ export function TextGenerateEffect({
   className,
   breakAfter,
   highlightWord,
+  highlightFromIndex,
 }: {
   words: string;
   className?: string;
   breakAfter?: number;
   highlightWord?: string;
+  highlightFromIndex?: number;
 }) {
   return (
     <h1 className={cn("my-4 font-bold leading-snug tracking-wide", className)}>
@@ -20,7 +22,7 @@ export function TextGenerateEffect({
           <span
             className={cn(
               "hero-word",
-              word === highlightWord
+              word === highlightWord || (highlightFromIndex !== undefined && index >= highlightFromIndex)
                 ? "-mb-[0.2em] pb-[0.2em] bg-gradient-to-br from-blue-400 via-blue-500 to-blue-700 bg-clip-text text-transparent"
                 : index > 3
                   ? "text-blue-500"

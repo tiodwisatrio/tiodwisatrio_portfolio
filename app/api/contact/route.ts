@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
             <p style="margin: 10px 0 0 0;">${message.replace(/\n/g, "<br>")}</p>
           </div>
           
-          <p style="font-size: 12px; color: #999; margin-top: 30px;">Sent from tiodwisatrio.com contact form</p>
+          <p style="font-size: 12px; color: #999; margin-top: 30px;">Sent from tiodev.id contact form</p>
         </div>
       `,
     });

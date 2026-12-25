@@ -1,11 +1,14 @@
 "use client";
 
 import { Fragment, type AnimationEvent, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { TioLogo, TIO_NAME } from "./TioLogo";
 import { TioSignature } from "./TioSignature";
 import styles from "./LogoIntro.module.css";
 
 export function LogoIntro() {
+  const pathname = usePathname();
+  const isHomeRoute = pathname === "/";
   const introRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const lockupRef = useRef<HTMLDivElement>(null);
@@ -40,7 +43,7 @@ export function LogoIntro() {
       }
     };
 
-    if (window.location.pathname !== "/" || window.location.hash ||
+    if (!isHomeRoute || window.location.hash ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       dismiss();
     } else {
@@ -66,7 +69,7 @@ export function LogoIntro() {
       document.removeEventListener("focusin", dismissOnKeyboardFocus);
       stopTracking.current();
     };
-  }, []);
+  }, [isHomeRoute]);
 
   function startFlight(event: AnimationEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
@@ -108,6 +111,8 @@ export function LogoIntro() {
       delete intro.dataset.docking;
     };
   }
+
+  if (!isHomeRoute) return null;
 
   return (
     <div

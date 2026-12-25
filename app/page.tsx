@@ -5,27 +5,33 @@ import dynamic from "next/dynamic";
 import Hero from "@/components/Hero";
 import Footer from "@/components/Footer";
 import Grid from "@/components/Grid";
+import FAQ from "@/components/FAQ";
 
 // The grid renders its first image with the page. The globe loads independently.
 const Approach = dynamic(() => import("@/components/Approach"), {
   ssr: false,
-  loading: () => <div className="py-20 h-screen" />,
+  loading: () => <div className="py-20 min-h-[400px]" />,
 });
 const Experience = dynamic(() => import("@/components/Experience"), {
   ssr: false,
-  loading: () => <div className="py-20 h-screen" />,
+  loading: () => <div className="py-20 min-h-[400px]" />,
 });
-const RecentProjects = dynamic(() => import("@/components/RecentProjects"), {
+// const RecentProjects = dynamic(() => import("@/components/RecentProjects"), {
+//   ssr: false,
+//   loading: () => <div className="py-20 min-h-[400px]" />,
+// });
+const RecentProjectV2 = dynamic(() => import("@/components/RecentProjectV2"), {
   ssr: false,
-  loading: () => <div className="py-20 h-screen" />,
+  loading: () => <div className="py-20 min-h-[400px]" />,
 });
 const ContactForm = dynamic(() => import("@/components/ContactForm"), {
   ssr: false,
-  loading: () => <div className="py-20 h-screen" />,
+  loading: () => <div className="py-20 min-h-[400px]" />,
 });
 
 import { FloatingNav } from "@/components/ui/FloatingNavbar";
 import { ScrollSync } from "@/components/ui/ScrollSync";
+import { LazyMount } from "@/components/LazyMount";
 
 export default function Home() {
   return (
@@ -35,11 +41,23 @@ export default function Home() {
         <FloatingNav navItems={navItems} />
         <Hero />
         <Grid />
-        <RecentProjects />
+        {/* <RecentProjects /> */}
+        <LazyMount id="projects" minHeight={1200}>
+          <RecentProjectV2 />
+        </LazyMount>
         {/* <Clients /> */}
-        <Experience />
-        <Approach />
-        <ContactForm />
+        <LazyMount id="services" minHeight={500}>
+          <Experience />
+        </LazyMount>
+        <LazyMount id="approach" minHeight={450}>
+          <Approach />
+        </LazyMount>
+        <LazyMount id="faq" minHeight={650}>
+          <FAQ />
+        </LazyMount>
+        <LazyMount id="contact" minHeight={900}>
+          <ContactForm />
+        </LazyMount>
         <Footer />
       </div>
     </main>

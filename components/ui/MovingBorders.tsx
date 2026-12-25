@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import {
   motion,
   useAnimationFrame,
@@ -84,9 +84,31 @@ export const MovingBorder = ({
 }) => {
   const pathRef = useRef<any>(null);
   const progress = useMotionValue<number>(0);
+  const visibleRef = useRef(false);
+  const lengthRef = useRef(0);
+  const lastFrameRef = useRef(0);
+
+  useEffect(() => {
+    const el = pathRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
+      },
+      { rootMargin: "100px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useAnimationFrame((time) => {
-    const length = pathRef.current?.getTotalLength();
+    if (!visibleRef.current || document.hidden) return;
+    if (time - lastFrameRef.current < 33) return;
+    lastFrameRef.current = time;
+    if (!lengthRef.current) {
+      lengthRef.current = pathRef.current?.getTotalLength() ?? 0;
+    }
+    const length = lengthRef.current;
     if (length) {
       const pxPerMillisecond = length / duration;
       progress.set((time * pxPerMillisecond) % length);

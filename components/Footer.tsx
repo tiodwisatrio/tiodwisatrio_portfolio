@@ -1,6 +1,13 @@
 "use client";
 import { socialMedia } from "@/data";
-import Image from "next/image";
+import { FaGithub, FaInstagram, FaWhatsapp, FaLinkedinIn } from "react-icons/fa6";
+
+const socialIcons = {
+  GitHub: FaGithub,
+  Instagram: FaInstagram,
+  WhatsApp: FaWhatsapp,
+  LinkedIn: FaLinkedinIn,
+};
 
 const Footer = () => {
   return (
@@ -14,23 +21,22 @@ const Footer = () => {
           {socialMedia &&
             Array.isArray(socialMedia) &&
             socialMedia.length > 0 &&
-            socialMedia.map((info) => (
+            socialMedia.map((info) => {
+              const Icon = socialIcons[info.name as keyof typeof socialIcons];
+              return (
               <a
                 key={info.id}
                 href={info.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 cursor-pointer flex justify-center items-center backdrop-filter backdrop-blur-lg saturate-180 bg-opacity-75 bg-black-200 rounded-lg border border-black-300"
+                aria-label={info.name}
+                title={info.name}
+                className="footer-social w-10 h-10 cursor-pointer flex justify-center items-center backdrop-filter backdrop-blur-lg saturate-180 bg-opacity-75 bg-black-200 rounded-lg border border-black-300 text-white transition-colors hover:text-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
               >
-                <Image
-                  src={info.img}
-                  alt="icons"
-                  width={20}
-                  height={20}
-                  loading="lazy"
-                />
+                <Icon aria-hidden="true" className="h-5 w-5" />
               </a>
-            ))}
+              );
+            })}
         </div>
       </div>
     </footer>

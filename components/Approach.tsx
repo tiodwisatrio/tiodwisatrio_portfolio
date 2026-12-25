@@ -1,195 +1,127 @@
 "use client";
-import React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+
+import { useRef, useState, type MouseEvent } from "react";
 import dynamic from "next/dynamic";
-import { useIntersectionObserver } from "@/hooks/useIntersectionObserver";
+import { motion, useReducedMotion } from "framer-motion";
+import { useTheme } from "next-themes";
+import { IoChatbubblesOutline, IoCodeSlashOutline, IoRocketOutline, IoConstructOutline } from "react-icons/io5";
 
 const CanvasRevealEffect = dynamic(
   () => import("./ui/CanvasRevealEffect").then((module) => module.CanvasRevealEffect),
   { ssr: false },
 );
 
-const Approach = () => {
-  const [sectionRef, isNear] = useIntersectionObserver({
-    rootMargin: "240px",
-    freezeOnceVisible: true,
-  });
+const steps = [
+  {
+    title: "Perencanaan & Desain",
+    description: "Kita bahas kebutuhan dan tujuan bisnis Anda, lalu saya siapkan rancangan website beserta fitur yang diperlukan.",
+    icon: IoChatbubblesOutline,
+    spotlightColors: [[219, 39, 119], [244, 114, 182]],
+  },
+  {
+    title: "Pengembangan",
+    description: "Saya membangun website sesuai rancangan dan memberi kabar progres, sehingga Anda bisa memberi masukan selama pengerjaan.",
+    icon: IoCodeSlashOutline,
+    spotlightColors: [[37, 99, 235], [96, 165, 250]],
+  },
+  {
+    title: "Peluncuran",
+    description: "Website diperiksa bersama dan disiapkan untuk diluncurkan setelah mendapat persetujuan Anda.",
+    icon: IoRocketOutline,
+    spotlightColors: [[124, 58, 237], [167, 139, 250]],
+  },
+  {
+    title: "Pemeliharaan",
+    description: "Setelah peluncuran, kita bisa membahas pembaruan dan pemeliharaan sesuai kebutuhan website Anda.",
+    icon: IoConstructOutline,
+    spotlightColors: [[5, 150, 105], [52, 211, 153]],
+  },
+];
 
-  React.useEffect(() => {
-    if (isNear) void import("./ui/CanvasRevealEffect").catch(() => {});
-  }, [isNear]);
+function SpotlightCard({ step, index }: { step: (typeof steps)[number]; index: number }) {
+  const cardRef = useRef<HTMLElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const Icon = step.icon;
+
+  function handleMouseMove(event: MouseEvent<HTMLElement>) {
+    const card = cardRef.current;
+    if (!card) return;
+    const bounds = card.getBoundingClientRect();
+    card.style.setProperty("--spotlight-x", `${event.clientX - bounds.left}px`);
+    card.style.setProperty("--spotlight-y", `${event.clientY - bounds.top}px`);
+  }
 
   return (
-    <section ref={sectionRef as React.RefObject<HTMLElement>} className="w-full py-10 md:py-20">
-      <h1 className="heading">
-        My <span className="text-blue-500">Approach</span>
-      </h1>
-      {/* remove bg-white dark:bg-black */}
-      <div className="my-20 flex flex-col lg:flex-row items-center justify-center w-full gap-4">
-        {/* add des prop */}
-        <Card
-          title="Planning & Design"
-          icon={<AceternityIcon order="Phase 1" />}
-          des="We'll collaborate to map out your website's goals, target audience, 
-          and key functionalities. We'll discuss things like site structure, 
-          design, and content requirements."
-        >
-          <CanvasRevealEffect
-            animationSpeed={5.1}
-            // add these classed for the border rounded overflowing -> rounded-3xl overflow-hidden
-            containerClassName="bg-emerald-900 rounded-3xl overflow-hidden"
-          />
-        </Card>
-        <Card
-          title="Development & Progress Updates"
-          icon={<AceternityIcon order="Phase 2" />}
-          des="Once we agree on the plan, I cue my lofi playlist and dive into
-          coding. From initial sketches to polished code, I keep you updated
-          every step of the way."
-        >
+    <article
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => {
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        setHovered(true);
+      }}
+      onMouseLeave={() => setHovered(false)}
+      className="approach-card group relative h-full overflow-hidden rounded-3xl border border-white/10 bg-[#04071d] p-6 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transform-none sm:p-7"
+    >
+      <div aria-hidden="true" className="approach-spotlight pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+        {hovered && (
           <CanvasRevealEffect
             animationSpeed={3}
-            // change bg-black to bg-pink-900
-            containerClassName="bg-pink-900 rounded-3xl overflow-hidden"
-            colors={[
-              // change the colors of the
-              [255, 166, 158],
-              [221, 255, 247],
-            ]}
-            dotSize={2}
+            colors={step.spotlightColors}
+            blending={resolvedTheme === "light" ? "normal" : "additive"}
+            dotSize={3}
+            showGradient={false}
+            containerClassName="!bg-transparent"
           />
-          {/* Radial gradient for the cute fade */}
-          {/* remove this one */}
-          {/* <div className="absolute inset-0 [mask-image:radial-gradient(400px_at_center,white,transparent)] bg-black/50 dark:bg-black/90" /> */}
-        </Card>
-        <Card
-          title="Launch & Maintenance"
-          icon={<AceternityIcon order="Phase 3" />}
-          des="This is where the magic happens! Based on the approved design, 
-          I'll translate everything into functional code, building your website
-          from the ground up, and maintenance."
-        >
-          <CanvasRevealEffect
-            animationSpeed={3}
-            containerClassName="bg-sky-600 rounded-3xl overflow-hidden"
-            colors={[[125, 211, 252]]}
-          />
-        </Card>
+        )}
       </div>
+      <div className="relative flex h-full flex-col">
+        <div className="flex items-center justify-between gap-4">
+          <div className="approach-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10 text-blue-400">
+            <Icon aria-hidden="true" className="h-6 w-6" />
+          </div>
+        </div>
+        <div className="mt-8">
+          <h3 className="text-lg font-bold leading-snug text-white sm:text-xl">{index + 1}. {step.title}</h3>
+          <p className="approach-description mt-3 max-w-md text-sm leading-relaxed text-white-200 sm:text-base">{step.description}</p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function Approach() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <section id="approach" className="w-full py-10 md:py-20">
+      <motion.h2
+        className="heading"
+        initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+        whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      >
+        Proses <span className="text-blue-500">Kerja</span>
+      </motion.h2>
+      <ol className="mt-10 grid grid-cols-1 gap-6 md:mt-14 xl:grid-cols-4">
+        {steps.map((step, index) => (
+          <motion.li
+            key={step.title}
+            className="approach-step relative"
+            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: 0.5,
+              delay: reduceMotion ? 0 : index * 0.1,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
+            <SpotlightCard step={step} index={index} />
+          </motion.li>
+        ))}
+      </ol>
     </section>
   );
-};
-
-export default Approach;
-
-const Card = ({
-  title,
-  icon,
-  children,
-  // add this one for the desc
-  des,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  children?: React.ReactNode;
-  des: string;
-}) => {
-  const [hovered, setHovered] = React.useState(false);
-  return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      // change h-[30rem] to h-[35rem], add rounded-3xl
-      className="border border-black/[0.2] group/canvas-card flex items-center justify-center
-       dark:border-white/[0.2]  max-w-sm w-full mx-auto p-4 relative lg:h-[35rem] rounded-3xl "
-      style={{
-        //   add these two
-        //   you can generate the color from here https://cssgradient.io/
-        background: "rgb(4,7,29)",
-        backgroundColor:
-          "linear-gradient(90deg, rgba(4,7,29,1) 0%, rgba(12,14,35,1) 100%)",
-      }}
-    >
-      {/* change to h-10 w-10 , add opacity-30  */}
-      <Icon className="absolute h-10 w-10 -top-3 -left-3 dark:text-white text-black opacity-30" />
-      <Icon className="absolute h-10 w-10 -bottom-3 -left-3 dark:text-white text-black opacity-30" />
-      <Icon className="absolute h-10 w-10 -top-3 -right-3 dark:text-white text-black opacity-30" />
-      <Icon className="absolute h-10 w-10 -bottom-3 -right-3 dark:text-white text-black opacity-30" />
-
-      <AnimatePresence>
-        {hovered && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="h-full w-full absolute inset-0"
-          >
-            {children}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="relative z-20 px-10">
-        <div
-          // add this for making it center
-          // absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]
-          className="text-center group-hover/canvas-card:-translate-y-4 absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] 
-        group-hover/canvas-card:opacity-0 transition duration-200 min-w-40 mx-auto flex items-center justify-center"
-        >
-          {icon}
-        </div>
-        <h2
-          // change text-3xl, add text-center
-          className="dark:text-white text-center text-3xl opacity-0 group-hover/canvas-card:opacity-100
-         relative z-10 text-black mt-4  font-bold group-hover/canvas-card:text-white 
-         group-hover/canvas-card:-translate-y-2 transition duration-200"
-        >
-          {title}
-        </h2>
-        {/* add this one for the description */}
-        <p
-          className="text-sm opacity-0 group-hover/canvas-card:opacity-100
-         relative z-10 mt-4 group-hover/canvas-card:text-white text-center
-         group-hover/canvas-card:-translate-y-2 transition duration-200"
-          style={{ color: "#E4ECFF" }}
-        >
-          {des}
-        </p>
-      </div>
-    </div>
-  );
-};
-// add order prop for the Phase number change
-const AceternityIcon = ({ order }: { order: string }) => {
-  return (
-    <div>
-      <button className="relative inline-flex overflow-hidden rounded-full p-[1px] ">
-        <span
-          className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite]
-         bg-[conic-gradient(from_90deg_at_50%_50%,#60A5FA_0%,#1E3A8A_50%,#60A5FA_100%)]"
-        />
-        <span
-          className="inline-flex h-full w-full cursor-pointer items-center 
-        justify-center rounded-full bg-slate-950 px-5 py-2 text-blue-500 backdrop-blur-3xl font-bold text-2xl"
-        >
-          {order}
-        </span>
-      </button>
-    </div>
-  );
-};
-
-export const Icon = ({ className, ...rest }: any) => {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth="1.5"
-      stroke="currentColor"
-      className={className}
-      {...rest}
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m6-6H6" />
-    </svg>
-  );
-};
+}

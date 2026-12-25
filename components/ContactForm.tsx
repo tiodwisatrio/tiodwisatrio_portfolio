@@ -1,14 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import {
-  FaPaperPlane,
-  FaUser,
-  FaEnvelope,
-  FaPhone,
-  FaBriefcase,
-  FaComment,
-} from "react-icons/fa6";
+import { FaArrowRight } from "react-icons/fa6";
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({
@@ -49,13 +42,11 @@ const ContactForm = () => {
         body: JSON.stringify(formData),
       });
 
-      const data = await response.json();
-
       if (response.ok) {
         setStatus({
           type: "success",
           message:
-            "Thank you! Your message has been sent successfully. I'll get back to you soon!",
+            "Pesan Anda sudah terkirim. Saya akan menghubungi Anda secepatnya.",
         });
         setFormData({
           name: "",
@@ -67,13 +58,15 @@ const ContactForm = () => {
       } else {
         setStatus({
           type: "error",
-          message: data.error || "Failed to send message. Please try again.",
+          message: response.status === 400
+            ? "Mohon lengkapi nama, email, dan pesan Anda."
+            : "Pesan belum berhasil dikirim. Silakan coba lagi atau hubungi saya melalui WhatsApp.",
         });
       }
     } catch (error) {
       setStatus({
         type: "error",
-        message: "Network error. Please check your connection and try again.",
+        message: "Koneksi bermasalah. Periksa koneksi internet Anda dan coba lagi.",
       });
     } finally {
       setLoading(false);
@@ -96,19 +89,17 @@ const ContactForm = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            Ready to take <span className="text-blue-500">your</span> digital
-            presence to the next level?
+            Mari bicarakan kebutuhan <span className="text-blue-500">bisnis Anda?</span>
           </motion.h1>
           <motion.p
-            className="text-white-200 md:mt-10 my-5 text-center max-w-2xl"
+            className="text-white-200 md:mt-10 my-5 text-center max-w-2xl text-sm sm:text-base"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            Reach out to me today and let&apos;s discuss how I can help you
-            achieve your goals.
-          </motion.p>
+            Mulai dari sebuah ide hingga kebutuhan sistem yang kompleks, mari diskusikan solusi digital yang tepat untuk bisnis Anda.
+</motion.p>
         </div>
 
         <div className="max-w-4xl mx-auto mt-10 px-4">
@@ -117,11 +108,8 @@ const ContactForm = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="relative rounded-3xl border border-white/[0.1] bg-black-100 backdrop-blur-xl overflow-hidden"
+            className="contact-card relative rounded-3xl border border-white/[0.1] bg-[#04071d] overflow-hidden"
           >
-            {/* Card gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-blue-500/5 pointer-events-none" />
-
             <div className="relative p-8 md:p-12">
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Name and Email Row */}
@@ -138,7 +126,7 @@ const ContactForm = () => {
                       className="text-white mb-2 text-sm font-medium flex items-center gap-2"
                     >
                       {/* <FaUser className="text-blue-500" /> */}
-                      Name <span className="text-red-500">*</span>
+                      Nama <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -148,7 +136,7 @@ const ContactForm = () => {
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2]"
-                      placeholder="Tio"
+                      placeholder="Nama Anda"
                     />
                   </motion.div>
 
@@ -174,7 +162,7 @@ const ContactForm = () => {
                       onChange={handleChange}
                       required
                       className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2]"
-                      placeholder="tiodwisatrio@gmail.com"
+                      placeholder="nama@contoh.com"
                     />
                   </motion.div>
                 </div>
@@ -193,7 +181,7 @@ const ContactForm = () => {
                       className="text-white mb-2 text-sm font-medium flex items-center gap-2"
                     >
                       {/* <FaPhone className="text-blue-500" /> */}
-                      Phone/WhatsApp
+                      Nomor telepon / WhatsApp
                     </label>
                     <input
                       type="tel"
@@ -202,7 +190,7 @@ const ContactForm = () => {
                       value={formData.phone}
                       onChange={handleChange}
                       className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2]"
-                      placeholder="+62 888 9720 6174"
+                      placeholder="Contoh: 0812 3456 7890"
                     />
                   </motion.div>
 
@@ -217,7 +205,7 @@ const ContactForm = () => {
                       htmlFor="service"
                       className="text-white mb-2 text-sm font-medium flex items-center gap-2"
                     >
-                      Service Interested
+                      Layanan yang dibutuhkan
                     </label>
                     <div className="relative">
                       <select
@@ -227,20 +215,20 @@ const ContactForm = () => {
                         onChange={handleChange}
                         className="w-full px-4 py-3.5 pr-12 bg-black-200 border border-white/[0.1] rounded-xl text-white focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 hover:border-white/[0.2] [&>option]:bg-black-200 appearance-none cursor-pointer"
                       >
-                        <option value="">Select a service</option>
-                        <option value="Landing Page">Landing Page</option>
+                        <option value="">Pilih layanan</option>
+                        <option value="Landing Page">Halaman promosi</option>
                         <option value="E-commerce Website">
-                          E-commerce Website
+                          Toko online
                         </option>
-                        <option value="Booking System">Booking System</option>
+                        <option value="Booking System">Sistem pemesanan</option>
                         <option value="Custom Web Application">
-                          Custom Web Application
+                          Sistem atau aplikasi web kustom
                         </option>
-                        <option value="UI/UX Design">UI/UX Design</option>
+                        <option value="UI/UX Design">Desain tampilan dan pengalaman</option>
                         <option value="Website Consultation">
-                          Website Consultation
+                          Konsultasi website
                         </option>
-                        <option value="Other">Other</option>
+                        <option value="Other">Lainnya</option>
                       </select>
                       <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4">
                         <svg
@@ -273,7 +261,7 @@ const ContactForm = () => {
                     className="text-white mb-2 text-sm font-medium flex items-center gap-2"
                   >
                     {/* <FaComment className="text-blue-500" /> */}
-                    Your Message <span className="text-red-500">*</span>
+                    Pesan <span className="text-red-500">*</span>
                   </label>
                   <textarea
                     id="message"
@@ -283,13 +271,14 @@ const ContactForm = () => {
                     required
                     rows={6}
                     className="w-full px-4 py-3.5 bg-black-200 border border-white/[0.1] rounded-xl text-white placeholder:text-white-200/50 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-300 resize-none hover:border-white/[0.2]"
-                    placeholder="Tell me about your project, goals, and timeline..."
+                    placeholder="Ceritakan kebutuhan, tujuan, dan perkiraan waktu project Anda..."
                   />
                 </motion.div>
 
                 {/* Status Message */}
                 {status.type && (
                   <motion.div
+                    role={status.type === "error" ? "alert" : "status"}
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     className={`p-4 rounded-xl backdrop-blur-sm ${
@@ -316,40 +305,37 @@ const ContactForm = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="relative inline-flex h-14 overflow-hidden rounded-xl p-[2px] focus:outline-none md:w-80 disabled:opacity-50 disabled:cursor-not-allowed group"
+                    className="group relative inline-flex min-h-14 items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900 px-6 text-sm font-semibold text-white transition-[opacity,transform] duration-300 hover:-translate-y-0.5 hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transform-none sm:min-h-16 sm:gap-4 md:w-80"
                   >
-                    <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#60A5FA_0%,#1E3A8A_50%,#60A5FA_100%)] group-hover:animate-[spin_1.5s_linear_infinite]" />
-                    <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-xl bg-slate-950 px-8 text-base font-medium text-white backdrop-blur-3xl gap-3 transition-all group-hover:bg-slate-900">
-                      {loading ? (
-                        <>
-                          <svg
-                            className="animate-spin h-5 w-5"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle
-                              className="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              strokeWidth="4"
-                              fill="none"
-                            />
-                            <path
-                              className="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                            />
-                          </svg>
-                          Sending...
-                        </>
-                      ) : (
-                        <>
-                          Send Message
-                          <FaPaperPlane className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                        </>
-                      )}
-                    </span>
+                    {loading ? (
+                      <>
+                        <svg
+                          className="animate-spin h-5 w-5"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            fill="none"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          />
+                        </svg>
+                        Mengirim...
+                      </>
+                    ) : (
+                      <>
+                        <span className="whitespace-nowrap">Kirim Pesan</span>
+                        <FaArrowRight aria-hidden="true" className="-rotate-45 shrink-0 text-xs transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 motion-reduce:transform-none" />
+                      </>
+                    )}
                   </button>
                 </motion.div>
               </form>

@@ -1,11 +1,9 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   motion,
   animate,
   useMotionValue,
-  useScroll,
-  useMotionValueEvent,
   type Easing,
 } from "framer-motion";
 import Link from "next/link";
@@ -13,6 +11,9 @@ import { cn } from "@/lib/utils";
 import { TioLogo, TIO_NAME } from "./TioLogo";
 import { FiArrowUpRight, FiGrid, FiHome, FiLayers, FiMail, FiUser } from "react-icons/fi";
 import type { IconType } from "react-icons";
+import { useTheme } from "next-themes";
+import { IoMoonOutline, IoSunnyOutline } from "react-icons/io5";
+import { FaWhatsapp } from "react-icons/fa6";
 
 const sectionIdFromLink = (link: string) =>
   link === "/" ? "home" : link.replace(/^\//, "");
@@ -46,10 +47,23 @@ export const FloatingNav = ({
   }[];
   className?: string;
 }) => {
-  const { scrollYProgress } = useScroll();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [themeReady, setThemeReady] = useState(false);
+  useEffect(() => setThemeReady(true), []);
 
-  const [visible, setVisible] = useState(true);
   const [activeId, setActiveId] = useState("home");
+  const [settledId, setSettledId] = useState<string | null>("home");
+  const hasSettledInitially = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!hasSettledInitially.current) {
+      hasSettledInitially.current = true;
+      return;
+    }
+    setSettledId(null);
+    const timer = window.setTimeout(() => setSettledId(activeId), 550);
+    return () => window.clearTimeout(timer);
+  }, [activeId]);
 
   const desktopItemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
 
@@ -63,90 +77,81 @@ export const FloatingNav = ({
   const dY = useMotionValue(0);
 
   const desktopMounted = useRef(false);
-  // While a click-triggered smooth scroll is in flight, ignore the
-  // observer's transient readings of sections it scrolls past — the
-  // clicked target should stay active instead of "passing through" them.
-  const suppressObserverRef = useRef(false);
+  const navigationTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
-    if (!document.getElementById("home") && window.location.pathname.startsWith("/projects/")) {
-      setActiveId("projects");
+    const home = document.getElementById("home");
+    if (!home) {
+      if (window.location.pathname.startsWith("/projects/")) {
+        setActiveId("projects");
+      }
+      return;
     }
-  }, []);
 
-  useMotionValueEvent(scrollYProgress, "change", (current) => {
-    setVisible(true);
-  });
+    const sectionIds = [
+      ...navItems.map((item) => sectionIdFromLink(item.link)),
+      "approach",
+      "faq",
+    ];
+    let frame: number | null = null;
+    let scrollIdleTimer: ReturnType<typeof setTimeout> | undefined;
 
-  // Track which section is currently centered in the viewport so the
-  // nav indicator follows scroll position, not just clicks. Several
-  // sections are lazy-loaded (dynamic import, ssr:false) and may not exist
-  // in the DOM yet on mount, so keep retrying via MutationObserver until
-  // every section has been found at least once.
-  useEffect(() => {
-    let intersectionObserver: IntersectionObserver | null = null;
-    let mutationObserver: MutationObserver | null = null;
+    const updateActiveSection = () => {
+      frame = null;
+      if (navigationTimer.current !== undefined) return;
 
-    const trySetup = () => {
-      const sections = navItems
-        .map((item) => document.getElementById(sectionIdFromLink(item.link)))
-        .filter((el): el is HTMLElement => Boolean(el));
+      const readingLine = window.innerHeight / 2;
+      let closestTop = -Infinity;
+      let currentId = "home";
 
-      if (sections.length === 0) return false;
-
-      intersectionObserver?.disconnect();
-      intersectionObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting && !suppressObserverRef.current) {
-              setActiveId(entry.target.id);
-            }
-          });
-        },
-        { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
-      );
-      sections.forEach((section) => intersectionObserver!.observe(section));
-      return sections.length === navItems.length;
+      for (const id of sectionIds) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        if (top !== undefined && top <= readingLine && top > closestTop) {
+          closestTop = top;
+          currentId = id;
+        }
+      }
+      // Proses Kerja and FAQ belong to Services and have no separate menu items.
+      setActiveId(currentId === "approach" || currentId === "faq" ? "services" : currentId);
     };
 
-    if (!trySetup()) {
-      mutationObserver = new MutationObserver(() => {
-        if (trySetup()) mutationObserver?.disconnect();
-      });
-      mutationObserver.observe(document.body, {
-        childList: true,
-        subtree: true,
-      });
-    }
+    const scheduleUpdate = () => {
+      if (frame === null) frame = requestAnimationFrame(updateActiveSection);
+    };
+
+    const finishNavigation = () => {
+      clearTimeout(scrollIdleTimer);
+      clearTimeout(navigationTimer.current);
+      navigationTimer.current = undefined;
+      scheduleUpdate();
+    };
+
+    const handleScroll = () => {
+      if (navigationTimer.current !== undefined) {
+        clearTimeout(scrollIdleTimer);
+        scrollIdleTimer = setTimeout(finishNavigation, 150);
+      }
+      scheduleUpdate();
+    };
+
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
+    resizeObserver.observe(home.closest("main") ?? document.body);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("scrollend", finishNavigation);
+    scheduleUpdate();
 
     return () => {
-      intersectionObserver?.disconnect();
-      mutationObserver?.disconnect();
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("scrollend", finishNavigation);
+      if (frame !== null) cancelAnimationFrame(frame);
+      clearTimeout(scrollIdleTimer);
+      clearTimeout(navigationTimer.current);
+      navigationTimer.current = undefined;
     };
   }, [navItems]);
-
-  // Reset the suppression flag once scrolling has actually stopped.
-  // A fixed timeout can't know how long a given scroll distance will take,
-  // so instead debounce the native "scroll" event — the flag clears only
-  // once no scroll activity has happened for 150ms — with "scrollend" as
-  // a faster path where the browser supports it.
-  useEffect(() => {
-    let idleTimer: ReturnType<typeof setTimeout>;
-    const clearSuppress = () => {
-      suppressObserverRef.current = false;
-    };
-    const handleScroll = () => {
-      clearTimeout(idleTimer);
-      idleTimer = setTimeout(clearSuppress, 150);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("scrollend", clearSuppress);
-    return () => {
-      clearTimeout(idleTimer);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("scrollend", clearSuppress);
-    };
-  }, []);
 
   const activeIdx = navItems.findIndex(
     (item) => sectionIdFromLink(item.link) === activeId,
@@ -194,6 +199,68 @@ export const FloatingNav = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIdx]);
 
+  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const nextTheme = resolvedTheme === "light" ? "dark" : "light";
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const startViewTransition = (
+      document as Document & {
+        startViewTransition?: (
+          callback: () => void | Promise<void>,
+        ) => { finished: Promise<void> };
+      }
+    ).startViewTransition;
+
+    if (!startViewTransition || reduceMotion) {
+      root.classList.add("theme-transition");
+      setTheme(nextTheme);
+      window.setTimeout(() => root.classList.remove("theme-transition"), 500);
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    root.style.setProperty("--theme-x", `${x}px`);
+    root.style.setProperty("--theme-y", `${y}px`);
+    root.style.setProperty("--theme-radius", `${radius}px`);
+    root.classList.add("theme-switching");
+
+    try {
+      const transition = startViewTransition(
+        () =>
+          new Promise<void>((resolve) => {
+            const settle = () =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            setTheme(nextTheme);
+            if (root.classList.contains(nextTheme)) {
+              settle();
+              return;
+            }
+            const observer = new MutationObserver(() => {
+              if (root.classList.contains(nextTheme)) {
+                observer.disconnect();
+                settle();
+              }
+            });
+            observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+            window.setTimeout(() => {
+              observer.disconnect();
+              settle();
+            }, 500);
+          }),
+      );
+      transition.finished.finally(() => root.classList.remove("theme-switching"));
+    } catch {
+      root.classList.remove("theme-switching");
+      setTheme(nextTheme);
+    }
+  };
+
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     link: string,
@@ -205,26 +272,20 @@ export const FloatingNav = ({
     const section = document.getElementById(id);
     if (!section) return;
     e.preventDefault();
-    suppressObserverRef.current = true;
+    clearTimeout(navigationTimer.current);
+    navigationTimer.current = setTimeout(() => {
+      navigationTimer.current = undefined;
+    }, 2000);
     section.scrollIntoView({ behavior: "smooth", block: "start" });
     window.history.pushState(null, "", link);
     setActiveId(id);
-    // Last-resort safety net: if the target was already fully in view,
-    // scrollIntoView triggers no scroll at all, so neither the "scroll"
-    // debounce nor "scrollend" would ever fire to clear the flag.
-    setTimeout(() => {
-      suppressObserverRef.current = false;
-    }, 2000);
   };
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 1, y: -100 }}
-        animate={{ y: visible ? 0 : -100, opacity: visible ? 1 : 0 }}
-        transition={{ duration: 0.2 }}
+      <div
         className={cn(
-          "flex flex-col w-full max-w-4xl fixed z-[5000] top-6 md:top-10 inset-x-0 mx-auto px-4 md:px-6",
+          "flex flex-col w-full max-w-[1360px] fixed z-[5000] top-6 md:top-10 inset-x-0 mx-auto px-5 sm:px-10",
           className,
         )}
       >
@@ -248,18 +309,18 @@ export const FloatingNav = ({
             className="flex items-center gap-2 shrink-0"
           >
             <TioLogo className="block shrink-0" />
-            <span className="block whitespace-nowrap text-white font-semibold text-sm leading-none md:text-base md:leading-none">
+            <span className="nav-brand block whitespace-nowrap text-white font-semibold text-sm leading-none md:text-base md:leading-none">
               {TIO_NAME}
             </span>
           </Link>
 
           {/* Nav links (desktop) */}
-          <div className="hidden md:flex items-center justify-center gap-1 relative">
+          <div className="hidden md:flex items-center justify-center gap-1 lg:gap-4 xl:gap-6 relative">
             {/* Hop indicator track — a fixed 32px band, centered on the row */}
             <div data-intro-nav-item className="absolute top-1/2 left-0 right-0 h-8 -translate-y-1/2 pointer-events-none">
               {/* The ball/pill itself */}
               <motion.span
-                className="absolute rounded-full"
+                className={cn("absolute rounded-full", activeIdx < 0 && "invisible")}
                 style={{
                   background: indicatorGradient,
                   left: dLeft,
@@ -274,6 +335,7 @@ export const FloatingNav = ({
             {navItems.map((navItem: any, idx: number) => {
               const id = sectionIdFromLink(navItem.link);
               const isActive = activeId === id;
+              const isHighlighted = resolvedTheme === "light" ? isActive && settledId === id : isActive;
               return (
                 <Link
                   key={`link=${idx}`}
@@ -283,12 +345,13 @@ export const FloatingNav = ({
                     desktopItemRefs.current[idx] = el;
                   }}
                   href={navItem.link}
+                  aria-current={isActive ? "page" : undefined}
                   prefetch={false}
                   onClick={(e) => handleNavClick(e, navItem.link)}
                   className={cn(
-                    "relative z-10 px-3 py-1.5 rounded-full text-sm transition-colors !cursor-pointer",
-                    isActive
-                      ? "text-white font-medium"
+                    "nav-link relative z-10 px-3 py-1.5 rounded-full text-sm transition-colors !cursor-pointer",
+                    isHighlighted
+                      ? "nav-highlighted text-white font-medium"
                       : "text-neutral-300 hover:text-white",
                   )}
                 >
@@ -298,25 +361,56 @@ export const FloatingNav = ({
             })}
           </div>
 
-          {/* CTA button (desktop) */}
-          <Link
+          <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
             data-intro-nav-item
             style={{ "--nav-entry-index": navItems.length } as React.CSSProperties}
+            onClick={toggleTheme}
+            aria-label={themeReady && resolvedTheme === "light" ? "Aktifkan tema gelap" : "Aktifkan tema terang"}
+            title={themeReady && resolvedTheme === "light" ? "Tema gelap" : "Tema terang"}
+            className="theme-toggle flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-white transition-[transform,background-color,color] duration-300 hover:bg-white/10 active:scale-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+          >
+            <span className="relative flex h-5 w-5 items-center justify-center">
+              <IoSunnyOutline
+                aria-hidden="true"
+                size={20}
+                className={cn(
+                  "absolute transition-all duration-300 ease-out",
+                  themeReady && resolvedTheme === "light" ? "-rotate-90 opacity-0" : "rotate-0 opacity-100",
+                )}
+              />
+              <IoMoonOutline
+                aria-hidden="true"
+                size={20}
+                className={cn(
+                  "absolute transition-all duration-300 ease-out",
+                  themeReady && resolvedTheme === "light" ? "rotate-0 opacity-100" : "rotate-90 opacity-0",
+                )}
+              />
+            </span>
+          </button>
+          <Link
+            data-intro-nav-item
+            style={{ "--nav-entry-index": navItems.length + 1 } as React.CSSProperties}
             href="https://wa.me/6288972061745"
             target="_blank"
             rel="noopener noreferrer"
-            className="block shrink-0 rounded-full px-3 py-2 text-xs md:px-5 md:py-2.5 md:text-sm font-semibold text-white shadow-lg transition-opacity duration-300 hover:opacity-80 bg-gradient-to-br from-blue-950 via-blue-700 to-blue-900"
+            aria-label="Hubungi lewat WhatsApp"
+            title="Hubungi lewat WhatsApp"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white transition-colors hover:bg-[#1da851] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500"
           >
-            Let&apos;s Discuss
+            <FaWhatsapp aria-hidden="true" size={20} />
           </Link>
+          </div>
 
         </div>
-      </motion.div>
+      </div>
 
       <nav
         aria-label="Mobile navigation"
         data-intro-nav-item
-        className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-[5000] mx-auto max-w-md rounded-[1.5rem] border border-white/10 bg-[#0b142a]/95 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.45)] backdrop-blur-xl md:hidden"
+        className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-[5000] mx-auto max-w-md rounded-[1.5rem] border border-white/10 bg-[#0b142a]/95 p-1.5 backdrop-blur-xl md:hidden"
       >
         <div className="flex items-stretch">
           {navItems.map((navItem) => {
@@ -332,8 +426,8 @@ export const FloatingNav = ({
                 onClick={(event) => handleNavClick(event, navItem.link)}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[10px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400",
-                  isActive ? "text-white" : "text-slate-400 hover:text-white",
+                  "relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400",
+                  isActive ? "nav-highlighted text-white" : "text-slate-400 hover:text-white",
                 )}
               >
                 {isActive && (

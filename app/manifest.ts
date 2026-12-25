@@ -2,10 +2,10 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Tio Dwi Satrio - Full Stack Developer Portfolio",
-    short_name: "Tio's Portfolio",
+    name: "Tio Dwi Satrio - Jasa Pembuatan Website & Sistem Digital",
+    short_name: "TioDev",
     description:
-      "Professional portfolio showcasing full stack development projects, web applications, and modern UI/UX designs.",
+      "Jasa pembuatan website company profile, toko online, sistem pemesanan, dan aplikasi web custom untuk bisnis Anda.",
     start_url: "/",
     display: "standalone",
     background_color: "#000319",
@@ -25,13 +25,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
     ],
-    categories: [
-      "portfolio",
-      "developer",
-      "web development",
-      "design",
-      "technology",
-    ],
-    lang: "en-US",
+    categories: ["business", "web development", "technology", "portfolio"],
+    lang: "id-ID",
   };
 }

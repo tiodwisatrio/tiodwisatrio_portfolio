@@ -1,22 +1,22 @@
 :global(body):has(.intro) {
-  --blend-start: 2.48s;
-  --blend-time: .62s;
+  --blend-start: 1s;
+  --blend-time: .4s;
   --blend-ease: cubic-bezier(.4, 0, .22, 1);
-  --compose-start: 3.12s;
-  --compose-time: .42s;
+  --compose-start: 1.38s;
+  --compose-time: .26s;
   --compose-ease: cubic-bezier(.3, .04, .18, 1);
-  --word-start: calc(var(--compose-start) + .22s);
-  --word-time: .48s;
-  --word-stagger: .13s;
-  --read-time: .3s;
+  --word-start: calc(var(--compose-start) + .14s);
+  --word-time: .3s;
+  --word-stagger: .07s;
+  --read-time: .2s;
   --depart: calc(var(--word-start) + 2 * var(--word-stagger) + var(--word-time) + var(--read-time));
-  --flight-time: .8s;
+  --flight-time: .45s;
   --intro-end: calc(var(--depart) + var(--flight-time));
 }
 
 .intro {
   --stage-size: 3.25rem;
-  --ink: #dee7ff;
+  --ink: var(--brand-outline, #dee7ff);
   position: absolute;
   inset-inline: 0;
   bottom: calc(100% + 1.5rem);
@@ -102,7 +102,7 @@
 }
 
 .wordmark {
-  color: white;
+  color: var(--brand-wordmark, white);
   font-size: calc(var(--symbol-size) * var(--word-size));
   font-weight: 600;
   line-height: 1;
@@ -140,18 +140,18 @@
 }
 
 .trace[data-stroke="stem"] {
-  --stroke-time: .74s;
-  --stroke-delay: .15s;
+  --stroke-time: .3s;
+  --stroke-delay: .04s;
 }
 
 .trace[data-stroke="cross"] {
-  --stroke-time: .60s;
-  --stroke-delay: .95s;
+  --stroke-time: .24s;
+  --stroke-delay: .34s;
 }
 
 .trace[data-stroke="ring"] {
-  --stroke-time: .84s;
-  --stroke-delay: 1.64s;
+  --stroke-time: .34s;
+  --stroke-delay: .6s;
 }
 
 .badge [data-logo-part="disc"] {
@@ -161,6 +161,7 @@
 }
 
 .badge [data-logo-part="ring"] {
+  stroke: var(--brand-outline, white);
   animation: form-ring var(--blend-time) var(--blend-ease) var(--blend-start) both;
 }
 
@@ -256,5 +257,34 @@
 @media (prefers-reduced-motion: reduce) {
   .intro {
     display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  :global(body):has(.intro) {
+    --blend-start: .55s;
+    --blend-time: .3s;
+    --compose-start: .85s;
+    --compose-time: .2s;
+    --word-start: calc(var(--compose-start) + .1s);
+    --word-time: .24s;
+    --word-stagger: .05s;
+    --read-time: .14s;
+    --flight-time: .3s;
+  }
+
+  .trace[data-stroke="stem"] {
+    --stroke-time: .2s;
+    --stroke-delay: .02s;
+  }
+
+  .trace[data-stroke="cross"] {
+    --stroke-time: .16s;
+    --stroke-delay: .22s;
+  }
+
+  .trace[data-stroke="ring"] {
+    --stroke-time: .22s;
+    --stroke-delay: .36s;
   }
 }

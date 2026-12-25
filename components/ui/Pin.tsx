@@ -53,7 +53,7 @@ export const PinContainer = ({
       >
         <div
           style={{ transform }}
-          className="absolute left-1/2 p-4 top-1/2 flex justify-start items-start rounded-2xl shadow-[0_8px_16px_rgb(0_0_0/0.4)] border border-white/[0.1] group-hover/pin:border-white/[0.2] transition duration-700 overflow-hidden"
+          className="absolute left-1/2 p-4 top-1/2 flex justify-start items-start rounded-2xl border border-white/[0.1] shadow-[0_4px_14px_rgba(15,23,42,0.12)] group-hover/pin:border-white/[0.2] transition duration-700 overflow-hidden"
         >
           <div className={cn("relative z-50", className)}>{children}</div>
         </div>
@@ -98,7 +98,7 @@ export const PinPerspective = ({
               <div
                 key={delay}
                 style={{ animationDelay: `${delay}s` }}
-                className="project-pin-ripple motion-safe:group-hover/pin:[animation-play-state:running] absolute left-1/2 top-1/2 h-[11.25rem] w-[11.25rem] rounded-[50%] bg-sky-500/[0.08] shadow-[0_8px_16px_rgb(0_0_0/0.4)]"
+                className="project-pin-ripple motion-safe:group-hover/pin:[animation-play-state:running] absolute left-1/2 top-1/2 h-[11.25rem] w-[11.25rem] rounded-[50%] bg-sky-500/[0.08]"
               />
             ))}
           </>

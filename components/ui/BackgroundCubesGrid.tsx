@@ -2,11 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { useAnimationFrame, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +41,8 @@ export type IsometricCubesProps = {
   glowColor?: string;
   /** Glow strength. Use 0 to turn it off. */
   glow?: number;
+  /** Pause simulation and rendering when false. */
+  active?: boolean;
 };
 
 const isoVertexShader = `
@@ -103,7 +100,7 @@ const isoFragmentShader = `
 function createIsometricScene(
   canvas: HTMLCanvasElement,
   container: HTMLDivElement,
-  options: Required<Omit<IsometricCubesProps, "className" | "variant">>,
+  options: Required<Omit<IsometricCubesProps, "className" | "variant" | "active">>,
 ) {
   const {
     cellSize,
@@ -136,6 +133,20 @@ function createIsometricScene(
   renderer.setClearColor(topColor);
   const scene = new THREE.Scene();
 
+  const colors = {
+    top: new THREE.Color(topColor),
+    left: new THREE.Color(leftColor),
+    right: new THREE.Color(rightColor),
+    glow: new THREE.Color(glowColor),
+  };
+  const targetColors = {
+    top: colors.top.clone(),
+    left: colors.left.clone(),
+    right: colors.right.clone(),
+    glow: colors.glow.clone(),
+  };
+  let colorsAnimating = false;
+
   // True isometric view: camera on the (1, 1, 1) diagonal.
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100);
   camera.position.set(10, 10, 10);
@@ -146,10 +157,10 @@ function createIsometricScene(
     fragmentShader: isoFragmentShader,
     uniforms: {
       uAmplitude: { value: amplitude },
-      uTop: { value: new THREE.Color(topColor) },
-      uLeft: { value: new THREE.Color(leftColor) },
-      uRight: { value: new THREE.Color(rightColor) },
-      uGlowColor: { value: new THREE.Color(glowColor) },
+      uTop: { value: colors.top },
+      uLeft: { value: colors.left },
+      uRight: { value: colors.right },
+      uGlowColor: { value: colors.glow },
       uGlow: { value: glow },
     },
   });
@@ -324,6 +335,32 @@ function createIsometricScene(
     }
   };
 
+  const setColors = (
+    next: {
+      topColor: string;
+      leftColor: string;
+      rightColor: string;
+      glowColor: string;
+    },
+    immediate = false,
+  ) => {
+    targetColors.top.set(next.topColor);
+    targetColors.left.set(next.leftColor);
+    targetColors.right.set(next.rightColor);
+    targetColors.glow.set(next.glowColor);
+    if (immediate) {
+      colors.top.copy(targetColors.top);
+      colors.left.copy(targetColors.left);
+      colors.right.copy(targetColors.right);
+      colors.glow.copy(targetColors.glow);
+      renderer.setClearColor(colors.top);
+      colorsAnimating = false;
+    } else {
+      colorsAnimating = true;
+    }
+    awake = true;
+  };
+
   let accumulator = 0;
   const update = (delta: number) => {
     if (!heightAttribute || !glowAttribute) return;
@@ -346,6 +383,24 @@ function createIsometricScene(
       }
     } else {
       idleTimer = 1.8;
+    }
+
+    if (colorsAnimating) {
+      const k = 1 - Math.exp(-delta * 6);
+      colors.top.lerp(targetColors.top, k);
+      colors.left.lerp(targetColors.left, k);
+      colors.right.lerp(targetColors.right, k);
+      colors.glow.lerp(targetColors.glow, k);
+      renderer.setClearColor(colors.top);
+      if (
+        colors.top.equals(targetColors.top) &&
+        colors.left.equals(targetColors.left) &&
+        colors.right.equals(targetColors.right) &&
+        colors.glow.equals(targetColors.glow)
+      ) {
+        colorsAnimating = false;
+      }
+      awake = true;
     }
 
     applyPointer();
@@ -392,7 +447,7 @@ function createIsometricScene(
     renderer.dispose();
   };
 
-  return { update, dispose };
+  return { update, dispose, setColors };
 }
 
 function IsometricCubes({
@@ -409,16 +464,27 @@ function IsometricCubes({
   idleDelay = 1.5,
   glowColor = "#a8a29e",
   glow = 0.5,
+  active = true,
 }: IsometricCubesProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const updateRef = useRef<((delta: number) => void) | null>(null);
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const setColorsRef = useRef<
+    ((next: {
+      topColor: string;
+      leftColor: string;
+      rightColor: string;
+      glowColor: string;
+    }, immediate?: boolean) => void) | null
+  >(null);
   const reduceMotion = useReducedMotion();
   const idle = idleRipples && !reduceMotion;
 
   useEffect(() => {
     if (!canvasRef.current || !containerRef.current) return;
-    const { update, dispose } = createIsometricScene(canvasRef.current, containerRef.current, {
+    const { update, dispose, setColors } = createIsometricScene(canvasRef.current, containerRef.current, {
       cellSize,
       gap,
       topColor,
@@ -433,13 +499,21 @@ function IsometricCubes({
       glow,
     });
     updateRef.current = update;
+    setColorsRef.current = setColors;
     return () => {
       updateRef.current = null;
+      setColorsRef.current = null;
       dispose();
     };
-  }, [cellSize, gap, topColor, leftColor, rightColor, amplitude, speed, damping, idle, idleDelay, glowColor, glow]);
+  }, [cellSize, gap, amplitude, speed, damping, idle, idleDelay, glow]);
+
+  useEffect(() => {
+    const immediate = document.documentElement.classList.contains("theme-switching");
+    setColorsRef.current?.({ topColor, leftColor, rightColor, glowColor }, immediate);
+  }, [topColor, leftColor, rightColor, glowColor]);
 
   useAnimationFrame((_, delta) => {
+    if (!activeRef.current || document.hidden) return;
     updateRef.current?.(Math.min(delta / 1000, 0.1));
   });
 
@@ -447,7 +521,7 @@ function IsometricCubes({
     <div
       ref={containerRef}
       aria-hidden
-      className={cn("absolute inset-0 overflow-hidden", className)}
+      className={cn("absolute inset-0 overflow-hidden transition-colors duration-700 ease-out", className)}
       style={{ backgroundColor: topColor }}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
@@ -596,11 +670,27 @@ type TrailPoint = { x: number; z: number; age: number; distDelta: number };
 
 type SceneOptions = Required<Omit<PerspectiveCubesProps, "className" | "variant">>;
 
+type PerspectiveModules = {
+  EffectComposer: typeof import("three/examples/jsm/postprocessing/EffectComposer.js").EffectComposer;
+  RenderPass: typeof import("three/examples/jsm/postprocessing/RenderPass.js").RenderPass;
+  ShaderPass: typeof import("three/examples/jsm/postprocessing/ShaderPass.js").ShaderPass;
+  OutputPass: typeof import("three/examples/jsm/postprocessing/OutputPass.js").OutputPass;
+  RoundedBoxGeometry: typeof import("three/examples/jsm/geometries/RoundedBoxGeometry.js").RoundedBoxGeometry;
+};
+
 function createPerspectiveScene(
   canvas: HTMLCanvasElement,
   container: HTMLDivElement,
   options: SceneOptions,
+  modules: PerspectiveModules,
 ) {
+  const {
+    EffectComposer,
+    RenderPass,
+    ShaderPass,
+    OutputPass,
+    RoundedBoxGeometry,
+  } = modules;
   const { gridSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idleRipples } =
     options;
   let width = container.clientWidth;
@@ -897,25 +987,56 @@ function PerspectiveCubes({
 
   useEffect(() => {
     if (!canvasRef.current || !containerRef.current) return;
-    const { update, dispose } = createPerspectiveScene(canvasRef.current, containerRef.current, {
-      gridSize,
-      gap,
-      baseColor,
-      waveColor,
-      backgroundColor,
-      glow,
-      amplitude,
-      tilt,
-      idleRipples: idle,
-    });
-    updateRef.current = update;
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    (async () => {
+      const [composerModule, renderPassModule, shaderPassModule, outputPassModule, roundedBoxModule] =
+        await Promise.all([
+          import("three/examples/jsm/postprocessing/EffectComposer.js"),
+          import("three/examples/jsm/postprocessing/RenderPass.js"),
+          import("three/examples/jsm/postprocessing/ShaderPass.js"),
+          import("three/examples/jsm/postprocessing/OutputPass.js"),
+          import("three/examples/jsm/geometries/RoundedBoxGeometry.js"),
+        ]);
+      if (cancelled) return;
+      const { update, dispose } = createPerspectiveScene(
+        canvas,
+        container,
+        {
+          gridSize,
+          gap,
+          baseColor,
+          waveColor,
+          backgroundColor,
+          glow,
+          amplitude,
+          tilt,
+          idleRipples: idle,
+        },
+        {
+          EffectComposer: composerModule.EffectComposer,
+          RenderPass: renderPassModule.RenderPass,
+          ShaderPass: shaderPassModule.ShaderPass,
+          OutputPass: outputPassModule.OutputPass,
+          RoundedBoxGeometry: roundedBoxModule.RoundedBoxGeometry,
+        },
+      );
+      updateRef.current = update;
+      cleanup = dispose;
+    })();
+
     return () => {
+      cancelled = true;
       updateRef.current = null;
-      dispose();
+      cleanup?.();
     };
   }, [gridSize, gap, baseColor, waveColor, backgroundColor, glow, amplitude, tilt, idle]);
 
   useAnimationFrame((_, delta) => {
+    if (document.hidden) return;
     updateRef.current?.(Math.min(delta / 1000, 0.1));
   });
 

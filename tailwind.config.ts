@@ -26,6 +26,9 @@ const config = {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["var(--font-mona)", "system-ui", "sans-serif"],
+      },
       colors: {
         black: {
           DEFAULT: "#000",

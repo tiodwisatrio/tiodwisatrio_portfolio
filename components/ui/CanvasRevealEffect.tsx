@@ -11,6 +11,7 @@ export const CanvasRevealEffect = ({
   containerClassName,
   dotSize,
   showGradient = true,
+  blending = "additive",
 }: {
   /**
    * 0.1 - slower
@@ -22,11 +23,13 @@ export const CanvasRevealEffect = ({
   containerClassName?: string;
   dotSize?: number;
   showGradient?: boolean;
+  blending?: "additive" | "normal";
 }) => {
   return (
     <div className={cn("h-full relative bg-white w-full", containerClassName)}>
       <div className="h-full w-full">
         <DotMatrix
+          blending={blending}
           colors={colors ?? [[0, 255, 255]]}
           dotSize={dotSize ?? 3}
           opacities={
@@ -49,6 +52,7 @@ export const CanvasRevealEffect = ({
 };
 
 interface DotMatrixProps {
+  blending?: "additive" | "normal";
   colors?: number[][];
   opacities?: number[];
   totalSize?: number;
@@ -64,6 +68,7 @@ const DotMatrix: React.FC<DotMatrixProps> = ({
   dotSize = 2,
   shader = "",
   center = ["x", "y"],
+  blending = "additive",
 }) => {
   const uniforms = React.useMemo(() => {
     let colorsArray = [
@@ -120,6 +125,7 @@ const DotMatrix: React.FC<DotMatrixProps> = ({
 
   return (
     <Shader
+      blending={blending}
       source={`
         precision mediump float;
         in vec2 fragCoord;
@@ -185,8 +191,10 @@ const ShaderMaterial = ({
   source,
   uniforms,
   maxFps = 60,
+  blending = "additive",
 }: {
   source: string;
+  blending?: "additive" | "normal";
   hovered?: boolean;
   maxFps?: number;
   uniforms: Uniforms;
@@ -273,13 +281,14 @@ const ShaderMaterial = ({
       fragmentShader: source,
       uniforms: getUniforms(),
       glslVersion: THREE.GLSL3,
+      transparent: true,
       blending: THREE.CustomBlending,
-      blendSrc: THREE.SrcAlphaFactor,
-      blendDst: THREE.OneFactor,
+      blendSrc: blending === "normal" ? THREE.OneFactor : THREE.SrcAlphaFactor,
+      blendDst: blending === "normal" ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor,
     });
 
     return materialObject;
-  }, [size.width, size.height, source]);
+  }, [size.width, size.height, source, uniforms, blending]);
 
   return (
     <mesh ref={ref as any}>
@@ -289,14 +298,15 @@ const ShaderMaterial = ({
   );
 };
 
-const Shader: React.FC<ShaderProps> = ({ source, uniforms, maxFps = 60 }) => {
+const Shader: React.FC<ShaderProps> = ({ source, uniforms, maxFps = 60, blending }) => {
   return (
     <Canvas className="absolute inset-0  h-full w-full">
-      <ShaderMaterial source={source} uniforms={uniforms} maxFps={maxFps} />
+      <ShaderMaterial source={source} uniforms={uniforms} maxFps={maxFps} blending={blending} />
     </Canvas>
   );
 };
 interface ShaderProps {
+  blending?: "additive" | "normal";
   source: string;
   uniforms: {
     [key: string]: {
