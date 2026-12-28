@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../storage';
+
+@font-face {
+    font-family: 'Mona Sans';
+    src: url('../fonts/mona-sans-latin-wght-normal.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: 'Mona Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+    min-height: 100%;
+}
