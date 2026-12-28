@@ -1,0 +1,52 @@
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: backend-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ vars.BACKEND_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      - name: Update and restart backend
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "ubuntu@$VPS_HOST" 'bash -se' <<'REMOTE'
+          set -eu
+          export PATH="$HOME/go/bin:$PATH"
+          export GOPATH="$HOME/go-work"
+          export NVM_DIR="$HOME/.nvm"
+          . "$NVM_DIR/nvm.sh"
+          nvm use 24
+          cd "$HOME/tiodwisatrio_portfolio"
+          git pull --ff-only origin main
+          cd backend
+          npm ci
+          npm run build
+          go build -o app.new .
+          ./app.new migrate --force
+          mv app.new app
+          sudo -n systemctl restart tiodev-backend
+          sudo -n systemctl is-active --quiet tiodev-backend
+          REMOTE
