@@ -1,0 +1,42 @@
+﻿import { Form, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+import AdminLayout from '../../layouts/AdminLayout';
+
+type Project = { id: number; name: string; description: string | null; status: string; price: number; due_date: string | null };
+type Client = { name: string; email: string | null; phone: string | null };
+type Task = { id: number; title: string; status: string; due_date: string | null };
+type Payment = { id: number; amount: number; paid_date: string; notes: string | null };
+type Document = { id: number; name: string };
+type Invoice = { id: number; number: string; amount: number; status: string; due_date: string };
+type Props = { project: Project; client: Client; tasks: Task[]; payments: Payment[]; documents: Document[]; invoices: Invoice[] };
+const money = (value: number) => `Rp ${new Intl.NumberFormat('id-ID').format(value)}`;
+const projectStatus: Record<string, string> = { perencanaan: 'Perencanaan', berjalan: 'Berjalan', selesai: 'Selesai', ditunda: 'Ditunda' };
+const taskStatus: Record<string, string> = { belum: 'Belum dimulai', berjalan: 'Sedang dikerjakan', selesai: 'Selesai' };
+const input = 'mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100';
+
+export default function ProjectDetail({ project, client, tasks, payments, documents, invoices }: Props) {
+    const [editing, setEditing] = useState<Task | null>(null);
+    const [showForm, setShowForm] = useState(false);
+    const paid = payments.reduce((sum, p) => sum + p.amount, 0);
+    const path = `/tio-admin/projects/${project.id}`;
+    return <AdminLayout title="Proyek">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+            <div><Link href="/tio-admin/projects" className="text-sm text-blue-700">Kembali ke proyek</Link><h2 className="mt-3 text-2xl font-semibold">{project.name}</h2><p className="mt-1 text-sm text-slate-500">{client.name} · {projectStatus[project.status]}</p></div>
+            <Link href={`${path}/edit`} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium">Ubah proyek</Link>
+        </div>
+        <section className="mt-6 grid gap-4 sm:grid-cols-3">
+            {[['Nilai proyek', money(project.price)], ['Diterima', money(paid)], ['Sisa nilai proyek', money(Math.max(project.price - paid, 0))]].map(([label, value]) => <div key={label} className="rounded-lg border border-slate-200 p-4"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 font-semibold">{value}</p></div>)}
+        </section>
+        <section className="mt-6 rounded-lg border border-slate-200 p-5"><h3 className="font-semibold">Informasi proyek</h3><dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2"><div><dt className="text-slate-500">Target selesai</dt><dd className="mt-1">{project.due_date || '-'}</dd></div><div><dt className="text-slate-500">Kontak</dt><dd className="mt-1">{client.email || client.phone || '-'}</dd></div><div className="sm:col-span-2"><dt className="text-slate-500">Deskripsi</dt><dd className="mt-1 whitespace-pre-wrap">{project.description || '-'}</dd></div></dl></section>
+        <section className="mt-6 rounded-lg border border-slate-200 p-5">
+            <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Tugas proyek</h3><button type="button" onClick={() => { setEditing(null); setShowForm(true); }} className="text-sm font-medium text-blue-700">Tambah tugas</button></div>
+            {showForm && <Form key={editing?.id ?? 'new'} action={editing ? `${path}/tasks/${editing.id}` : `${path}/tasks`} method={editing ? 'put' : 'post'} onSuccess={() => { setShowForm(false); setEditing(null); }} className="mt-4 grid gap-3 sm:grid-cols-2">
+                {({ errors, processing }) => <><label className="text-sm font-medium">Nama tugas<input name="title" required defaultValue={editing?.title ?? ''} className={input} />{errors.title && <span className="text-red-700">{errors.title}</span>}</label><label className="text-sm font-medium">Status<select name="status" defaultValue={editing?.status ?? 'belum'} className={input}>{Object.entries(taskStatus).map(([key,value]) => <option key={key} value={key}>{value}</option>)}</select></label><label className="text-sm font-medium">Target selesai<input name="due_date" type="date" defaultValue={editing?.due_date ?? ''} className={input} />{errors.due_date && <span className="text-red-700">{errors.due_date}</span>}</label><div className="flex items-end gap-3"><button disabled={processing} className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white">Simpan</button><button type="button" onClick={() => setShowForm(false)} className="px-3 py-2.5 text-sm">Batal</button></div></>}
+            </Form>}
+            {tasks.length === 0 ? <p className="mt-4 text-sm text-slate-500">Belum ada tugas.</p> : <div className="mt-4 divide-y divide-slate-100">{tasks.map(task => <div key={task.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-sm font-medium">{task.title}</p><p className="mt-1 text-xs text-slate-500">{taskStatus[task.status]}{task.due_date && ` · ${task.due_date}`}</p></div><div className="flex gap-4 text-sm"><button type="button" onClick={() => { setEditing(task); setShowForm(true); }} className="text-blue-700">Ubah</button><button type="button" onClick={() => { if (window.confirm('Hapus tugas ini?')) router.delete(`${path}/tasks/${task.id}`, { preserveScroll: true }); }} className="text-red-700">Hapus</button></div></div>)}</div>}
+        </section>
+        <section className="mt-6 rounded-lg border border-slate-200 p-5"><div className="flex justify-between gap-3"><h3 className="font-semibold">Pembayaran diterima</h3><Link href="/tio-admin/payments" className="text-sm text-blue-700">Lihat pembayaran</Link></div>{payments.length === 0 ? <p className="mt-4 text-sm text-slate-500">Belum ada pembayaran.</p> : <div className="mt-4 divide-y divide-slate-100">{payments.map(payment => <div key={payment.id} className="flex justify-between gap-4 py-3 text-sm"><span>{payment.paid_date}{payment.notes && ` · ${payment.notes}`}</span><span className="font-medium">{money(payment.amount)}</span></div>)}</div>}</section>
+        <section className="mt-6 rounded-lg border border-slate-200 p-5"><div className="flex justify-between gap-3"><h3 className="font-semibold">Invoice</h3><Link href="/tio-admin/invoices" className="text-sm text-blue-700">Kelola invoice</Link></div><p className="mt-2 text-xs text-slate-500">Status invoice diatur manual dan terpisah dari pembayaran.</p>{invoices.length === 0 ? <p className="mt-4 text-sm text-slate-500">Belum ada invoice.</p> : <div className="mt-4 divide-y divide-slate-100">{invoices.map(invoice => <div key={invoice.id} className="flex flex-wrap justify-between gap-3 py-3 text-sm"><span>{invoice.number} · {invoice.status} · {invoice.due_date}</span><span className="font-medium">{money(invoice.amount)}</span></div>)}</div>}</section>
+        <section className="mt-6 rounded-lg border border-slate-200 p-5"><h3 className="font-semibold">Dokumen proyek</h3><p className="mt-2 text-sm text-slate-500">PDF, gambar, DOCX, atau XLSX; maksimal 10 MB per file.</p><Form action={`${path}/documents`} method="post" encType="multipart/form-data" resetOnSuccess className="mt-4 flex flex-wrap items-end gap-3">{({ errors, processing }) => <><label className="text-sm font-medium">Pilih dokumen<input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx" className="mt-2 block text-sm" />{errors.file && <span role="alert" className="mt-1 block text-red-700">{errors.file}</span>}</label><button disabled={processing} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{processing ? 'Mengunggah...' : 'Unggah'}</button></>}</Form>{documents.length === 0 ? <p className="mt-4 text-sm text-slate-500">Belum ada dokumen.</p> : <div className="mt-4 divide-y divide-slate-100">{documents.map(doc => <div key={doc.id} className="flex items-center justify-between gap-3 py-3 text-sm"><a href={`${path}/documents/${doc.id}`} className="break-all text-blue-700 hover:underline">{doc.name}</a><button type="button" onClick={() => { if (window.confirm('Hapus dokumen ini?')) router.delete(`${path}/documents/${doc.id}`, { preserveScroll: true }); }} className="shrink-0 text-red-700">Hapus</button></div>)}</div>}</section>
+    </AdminLayout>;
+}
