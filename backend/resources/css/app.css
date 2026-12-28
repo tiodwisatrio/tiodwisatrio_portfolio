@@ -21,6 +21,35 @@ body {
     min-height: 100%;
 }
 
+.sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #61728e #101f3c;
+}
+
+@supports selector(::-webkit-scrollbar) {
+    .sidebar-scroll::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-track {
+        background: #101f3c;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+        background: #61728e;
+        border: 2px solid #101f3c;
+        border-radius: 8px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-button {
+        display: none;
+    }
+}
+
 .mobile-menu {
     visibility: hidden;
     clip-path: inset(0 100% 0 0);
