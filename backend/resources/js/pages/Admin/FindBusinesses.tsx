@@ -19,7 +19,7 @@ const fieldClass = 'mt-1.5 w-full rounded-md border border-slate-300 bg-white px
 const primaryButton = 'inline-flex min-h-10 items-center justify-center rounded-md bg-[#002FA7] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900 disabled:opacity-50';
 const secondaryButton = 'inline-flex min-h-10 items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50';
 const panelClass = 'min-w-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-6';
-const errorClass = 'rounded-md bg-red-50 p-3 text-sm text-red-800';
+const errorClass = 'rounded-md bg-red-50 p-3 text-sm text-red-900';
 
 function mapsURL(query: string, placeId?: string) {
     const params = new URLSearchParams({ api: '1', query });
