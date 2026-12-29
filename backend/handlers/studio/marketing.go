@@ -116,6 +116,3 @@ func DeleteTemplate(r *web.Request) *web.Response {
 	}
 	return web.Redirect("/tio-admin/templates")
 }
-func FindBusinesses(*web.Request) *web.Response {
-	return inertia.Render("Admin/FindBusinesses", inertia.Props{})
-}

@@ -1,56 +1,119 @@
 package feature_test
 
 import (
-	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"app/database/factories"
 	"app/tests"
 	"go.laravel.com/aitest"
+	"go.laravel.com/httpclienttest"
 )
 
-func TestBusinessSearchAndAnalysis(t *testing.T) {
-	var query string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			t.Error("expected POST")
-		}
-		if err := r.ParseForm(); err != nil {
-			t.Error(err)
-		}
-		query = r.Form.Get("data")
-		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"elements":[{"type":"node","id":42,"tags":{"name":"Kafe Contoh","phone":"081234","addr:city":"Kota Contoh"}}]}`)
-	}))
-	defer server.Close()
-	t.Setenv("OSM_OVERPASS_URL", server.URL)
-	t.Setenv("COMMANDCODE_API_KEY", "test-placeholder")
+const placesSearchURL = "https://places.googleapis.com/v1/places:searchText"
+const overpassURL = "https://overpass.example.test/api/interpreter"
+
+func TestBusinessSearch(t *testing.T) {
+	t.Setenv("GOOGLE_MAPS_API_KEY", "test-placeholder")
 	client := tests.New(t)
-	fake := aitest.New(client).PreventStrayPrompts().Respond(aitest.Text("ANALISIS:\nPerlu verifikasi.\nDRAF:\nHalo."))
+	places := httpclienttest.New(client).PreventStrayRequests().
+		Respond(placesSearchURL, httpclienttest.Text(`{"places":[{"id":"example-place","displayName":{"text":"Bengkel Contoh"},"formattedAddress":"Dago, Bandung"}]}`))
 	user := client.Create(factories.User)
-	input := map[string]any{"location": "Kota Contoh", "category": "cafe"}
-	client.PostJSON("/tio-admin/find-businesses/search", input).AssertUnauthorized()
 	admin := client.ActingAs(&user)
-	admin.PostJSON("/tio-admin/find-businesses/search", input).AssertOK().AssertJSONCount("businesses", 1).AssertJSONPath("businesses.0.name", "Kafe Contoh").AssertJSONPath("businesses.0.website", "")
-	if !strings.Contains(query, `"amenity"="cafe"`) || !strings.Contains(query, `Kota Contoh`) {
-		t.Fatalf("unexpected query: %s", query)
-	}
-	admin.PostJSON("/tio-admin/find-businesses/search", map[string]any{"location": "Kota Contoh", "category": "unknown"}).AssertStatus(http.StatusUnprocessableEntity)
-	admin.PostJSON("/tio-admin/find-businesses/analyze", map[string]any{"name": "Kafe Contoh", "category": "cafe", "location": "Kota Contoh", "address": "", "contact": "", "website": "", "osm_url": "https://www.openstreetmap.org/node/42"}).AssertOK().AssertJSONPath("analysis", "Perlu verifikasi.").AssertJSONPath("draft", "Halo.")
-	fake.AssertPromptedCount(1)
+	input := map[string]any{"query": "bengkel motor listrik", "location": "Dago, Bandung"}
+
+	client.PostJSON("/tio-admin/find-businesses/search", input).AssertUnauthorized()
+	admin.Get("/tio-admin/find-businesses").AssertOK().AssertInertia("Admin/FindBusinesses").AssertProp("googlePlacesEnabled", true)
+	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": " "}).AssertStatus(http.StatusUnprocessableEntity)
+	admin.PostJSON("/tio-admin/find-businesses/search", input).
+		AssertOK().
+		AssertJSONCount("businesses", 1).
+		AssertJSONPath("businesses.0.id", "example-place").
+		AssertJSONPath("businesses.0.displayName.text", "Bengkel Contoh")
+	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "katering di Bogor"}).AssertOK()
+
+	places.AssertSentCount(2)
+	places.AssertSent(func(req *httpclienttest.Request) bool {
+		return req.Method == http.MethodPost && req.URL == placesSearchURL &&
+			req.HasHeader("X-Goog-Api-Key", "test-placeholder") &&
+			req.Data()["textQuery"] == "bengkel motor listrik Dago, Bandung"
+	})
+	places.AssertSent(func(req *httpclienttest.Request) bool {
+		return req.Data()["textQuery"] == "katering di Bogor"
+	})
 }
 
-func TestBusinessSearchUnavailable(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Error(w, "unavailable", http.StatusGatewayTimeout) }))
-	defer server.Close()
-	t.Setenv("OSM_OVERPASS_URL", server.URL)
-	t.Setenv("COMMANDCODE_API_KEY", "")
+func TestBusinessSearchFree(t *testing.T) {
+	t.Setenv("GOOGLE_MAPS_API_KEY", "")
+	t.Setenv("OSM_OVERPASS_URL", overpassURL)
 	client := tests.New(t)
+	overpass := httpclienttest.New(client).PreventStrayRequests().
+		Respond(overpassURL, httpclienttest.Text(`{"elements":[{"id":42,"type":"node","tags":{"name":"Dapur Contoh","craft":"caterer","addr:street":"Jalan Contoh"}}]}`))
 	user := client.Create(factories.User)
 	admin := client.ActingAs(&user)
-	admin.PostJSON("/tio-admin/find-businesses/search", map[string]any{"location": "Kota Contoh", "category": "cafe"}).AssertStatus(http.StatusBadGateway)
-	admin.PostJSON("/tio-admin/find-businesses/analyze", map[string]any{"name": "Kafe", "category": "cafe", "location": "Kota Contoh"}).AssertServiceUnavailable()
+
+	admin.Get("/tio-admin/find-businesses").AssertOK().AssertInertia("Admin/FindBusinesses").AssertProp("googlePlacesEnabled", false)
+	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "katering"}).AssertStatus(http.StatusUnprocessableEntity)
+	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "katering", "location": "Kota Bandung"}).
+		AssertOK().AssertJSONPath("businesses.0.displayName.text", "Dapur Contoh").
+		AssertJSONPath("businesses.0.sourceUrl", "https://www.openstreetmap.org/node/42")
+	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "Studio Keramik", "location": "Kota Bandung"}).AssertOK()
+
+	overpass.AssertSentCount(2)
+	overpass.AssertSent(func(req *httpclienttest.Request) bool {
+		query, _ := req.Data()["data"].(string)
+		return req.Method == http.MethodPost && strings.Contains(query, "Kota Bandung") && strings.Contains(query, `["craft"="caterer"]`)
+	})
+	overpass.AssertSent(func(req *httpclienttest.Request) bool {
+		query, _ := req.Data()["data"].(string)
+		return strings.Contains(query, `["name"~"Studio Keramik",i]`)
+	})
+}
+
+func TestBusinessAnalysis(t *testing.T) {
+	t.Setenv("COMMANDCODE_API_KEY", "test-placeholder")
+	client := tests.New(t)
+	fake := aitest.New(client).PreventStrayPrompts().Respond(
+		aitest.Text("```json\n"+`{"analysis":"Perlu verifikasi.","opportunity":"Katalog jasa","next_step":"Tanyakan alur penawaran.","draft":"Halo."}`+"\n```"),
+		aitest.Text(`{"analysis":"Perlu verifikasi."}`),
+	)
+	user := client.Create(factories.User)
+	admin := client.ActingAs(&user)
+	input := map[string]any{
+		"name": "Bengkel Contoh", "business_type": "Bengkel motor listrik",
+		"website_status": "unknown", "channel": "email", "context": "Butuh formulir penawaran.",
+		"contact": "data-yang-tidak-dikirim",
+	}
+
+	client.PostJSON("/tio-admin/find-businesses/analyze", input).AssertUnauthorized()
+	admin.PostJSON("/tio-admin/find-businesses/analyze", map[string]string{"channel": "email"}).AssertStatus(http.StatusUnprocessableEntity)
+	admin.PostJSON("/tio-admin/find-businesses/analyze", input).AssertOK().
+		AssertJSONPath("analysis", "Perlu verifikasi.").
+		AssertJSONPath("opportunity", "Katalog jasa").
+		AssertJSONPath("next_step", "Tanyakan alur penawaran.").
+		AssertJSONPath("draft", "Halo.")
+	admin.PostJSON("/tio-admin/find-businesses/analyze", input).AssertStatus(http.StatusBadGateway)
+
+	fake.AssertPromptedCount(2)
+	fake.AssertPromptedText("Butuh formulir penawaran.")
+}
+
+func TestBusinessProvidersUnavailable(t *testing.T) {
+	t.Setenv("GOOGLE_MAPS_API_KEY", "")
+	t.Setenv("COMMANDCODE_API_KEY", "")
+	client := tests.New(t)
+	places := httpclienttest.New(client).PreventStrayRequests().
+		Respond(placesSearchURL, httpclienttest.Status(http.StatusServiceUnavailable))
+	user := client.Create(factories.User)
+	admin := client.ActingAs(&user)
+	query := map[string]string{"query": "bengkel motor listrik"}
+
+	admin.PostJSON("/tio-admin/find-businesses/search", query).AssertStatus(http.StatusUnprocessableEntity)
+	admin.PostJSON("/tio-admin/find-businesses/analyze", map[string]string{"name": "Bengkel Contoh"}).AssertServiceUnavailable()
+	places.AssertNothingSent()
+
+	t.Setenv("GOOGLE_MAPS_API_KEY", "test-placeholder")
+	admin.PostJSON("/tio-admin/find-businesses/search", query).AssertStatus(http.StatusBadGateway)
+	places.AssertSentCount(1)
 }
