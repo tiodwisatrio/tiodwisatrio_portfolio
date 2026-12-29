@@ -31,7 +31,35 @@ jobs:
       - name: Update and restart backend
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
+          COMMANDCODE_API_KEY: ${{ secrets.COMMANDCODE_API_KEY }}
+          COMMANDCODE_MODEL: ${{ vars.COMMANDCODE_MODEL }}
         run: |
+          if [ -n "$COMMANDCODE_API_KEY" ]; then
+            KEY_B64=$(printf '%s' "$COMMANDCODE_API_KEY" | base64 | tr -d '\n')
+            MODEL=${COMMANDCODE_MODEL:-deepseek/deepseek-v4-flash}
+            MODEL_B64=$(printf '%s' "$MODEL" | base64 | tr -d '\n')
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "ubuntu@$VPS_HOST" \
+              "python3 - '$KEY_B64' '$MODEL_B64'" <<'PY'
+          import base64
+          import pathlib
+          import sys
+
+          env_file = pathlib.Path.home() / "tiodwisatrio_portfolio/backend/.env"
+          key = base64.b64decode(sys.argv[1]).decode()
+          model = base64.b64decode(sys.argv[2]).decode()
+          lines = env_file.read_text().splitlines() if env_file.exists() else []
+          values = {
+              "COMMANDCODE_API_KEY": key,
+              "COMMANDCODE_MODEL": model,
+          }
+          for name, value in values.items():
+              prefix = name + "="
+              lines = [line for line in lines if not line.startswith(prefix)]
+              lines.append(prefix + value)
+          env_file.write_text("\n".join(lines) + "\n")
+          env_file.chmod(0o600)
+          PY
+          fi
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "ubuntu@$VPS_HOST" 'bash -se' <<'REMOTE'
           set -eu
           export PATH="$HOME/go/bin:$PATH"
