@@ -17,7 +17,7 @@ type Place = {
 };
 
 type Analysis = { analysis: string; opportunity: string; next_step: string; draft: string };
-type Props = { googlePlacesEnabled: boolean; aiAvailable: boolean; websiteChecked: boolean };
+type Props = { googlePlacesEnabled: boolean; aiAvailable: boolean; websiteChecked: boolean; contactLookupAvailable: boolean };
 
 const suggestions = ['Bengkel motor', 'Katering', 'Klinik gigi', 'Kontraktor'];
 const fieldClass = 'mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-[#002FA7] focus:outline-none focus:ring-1 focus:ring-[#002FA7]';
@@ -55,12 +55,13 @@ async function api<T>(url: string, data: object): Promise<T> {
     return body as T;
 }
 
-export default function FindBusinesses({ googlePlacesEnabled, aiAvailable, websiteChecked }: Props) {
+export default function FindBusinesses({ googlePlacesEnabled, aiAvailable, websiteChecked, contactLookupAvailable }: Props) {
     const [query, setQuery] = useState('');
     const [location, setLocation] = useState('');
     const [places, setPlaces] = useState<Place[] | null>(null);
     const [searchedText, setSearchedText] = useState('');
     const [searchedLocation, setSearchedLocation] = useState('');
+    const [includeContacts, setIncludeContacts] = useState(true);
     const [searching, setSearching] = useState(false);
     const [searchError, setSearchError] = useState('');
     const [reference, setReference] = useState<Place | null>(null);
@@ -97,7 +98,7 @@ export default function FindBusinesses({ googlePlacesEnabled, aiAvailable, websi
         setPlaces(null);
         try {
             const response = await api<{ businesses: Place[] }>('/tio-admin/find-businesses/search', {
-                query: query.trim(), location: location.trim(),
+                query: query.trim(), location: location.trim(), includeContacts,
             });
             setPlaces(response.businesses);
             setSearchedText(searchText);
@@ -189,6 +190,12 @@ export default function FindBusinesses({ googlePlacesEnabled, aiAvailable, websi
                             <input value={location} onChange={e => setLocation(e.target.value)} placeholder={googlePlacesEnabled ? 'Contoh: Dago, Bandung' : 'Contoh: Kota Bandung'} maxLength={150} className={fieldClass} />
                         </label>
                         {!googlePlacesEnabled && <p className="text-xs text-slate-600">Isi satu nama kota, kabupaten, atau kecamatan untuk mencari di OpenStreetMap.</p>}
+                        {contactLookupAvailable && (
+                            <label className="flex items-start gap-2 text-sm text-slate-700">
+                                <input type="checkbox" checked={includeContacts} onChange={e => setIncludeContacts(e.target.checked)} disabled={searching} className="mt-1" />
+                                <span>Cari kontak tambahan di website bisnis <span className="text-slate-500">(lebih lama)</span></span>
+                            </label>
+                        )}
                         <div className="flex flex-wrap gap-2">
                             <button className={primaryButton} disabled={!canSearch || searching}>{searching ? 'Mencari…' : 'Cari di aplikasi'}</button>
                             <a href={mapsURL(searchText || 'bisnis di sekitar saya')} target="_blank" rel="noopener noreferrer" className={secondaryButton}>Buka Google Maps</a>
@@ -200,7 +207,7 @@ export default function FindBusinesses({ googlePlacesEnabled, aiAvailable, websi
                             <span aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-slate-200 border-t-[#002FA7] motion-reduce:animate-none" />
                             <div>
                                 <p className="font-medium text-slate-900">Sedang mencari bisnis</p>
-                                <p className="mt-0.5 text-slate-600">Mengambil hasil dari {sourceName}. Pencarian kontak bisa membutuhkan waktu lebih lama…</p>
+                                <p className="mt-0.5 text-slate-600">Mengambil hasil dari {sourceName}{contactLookupAvailable && includeContacts ? ' dan memeriksa website bisnis' : ''}…</p>
                             </div>
                         </div>
                     )}

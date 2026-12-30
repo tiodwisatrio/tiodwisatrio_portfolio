@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"io"
 	"log"
+	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
@@ -52,9 +53,18 @@ func searchMapsScraper(r *web.Request, form BusinessSearch, binary string) *web.
 	if err := os.WriteFile(input, []byte(query+"\n"), 0600); err != nil {
 		return businessError(500, "Pencarian tidak dapat dimulai.")
 	}
-	ctx, cancel := context.WithTimeout(r, 90*time.Second)
+	// Leave time to return a response before the route deadline.
+	timeout := 25 * time.Second
+	args := []string{"-input", input, "-results", output, "-json", "-depth", "1", "-c", "3", "-browser-pool-size", "1", "-pages-per-browser", "3", "-lang", "id", "-exit-on-inactivity", "15s"}
+	includeContacts := form.IncludeContacts == nil || *form.IncludeContacts
+	if includeContacts {
+		args = append(args, "-email")
+		timeout = 45 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(r, timeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, binary, "-input", input, "-results", output, "-json", "-email", "-depth", "1", "-c", "1", "-lang", "id", "-exit-on-inactivity", "30s")
+	cmd := exec.CommandContext(ctx, binary, args...)
+	cmd.WaitDelay = time.Second
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME"), "TMPDIR=" + os.TempDir(), "DISABLE_TELEMETRY=1"}
 	if browserPath := os.Getenv("PLAYWRIGHT_BROWSERS_PATH"); browserPath != "" {
 		cmd.Env = append(cmd.Env, "PLAYWRIGHT_BROWSERS_PATH="+browserPath)
@@ -62,6 +72,13 @@ func searchMapsScraper(r *web.Request, form BusinessSearch, binary string) *web.
 	scraperOutput := &scraperLog{}
 	cmd.Stdout, cmd.Stderr = scraperOutput, scraperOutput
 	if err := cmd.Run(); err != nil {
+		if ctx.Err() == context.DeadlineExceeded {
+			message := "Pencarian melebihi batas waktu. Coba lagi atau buka Google Maps."
+			if includeContacts {
+				message = "Pencarian melebihi batas waktu. Coba nonaktifkan pencarian kontak tambahan."
+			}
+			return businessError(http.StatusGatewayTimeout, message)
+		}
 		log.Printf("Business search scraper failed: %v", err)
 		return businessError(502, "Pencarian Google Maps gagal. Pastikan scraper dan browser terpasang, lalu coba lagi.")
 	}
