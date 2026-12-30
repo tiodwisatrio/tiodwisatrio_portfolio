@@ -51,10 +51,16 @@ func TestBusinessSearchScraper(t *testing.T) {
 	t.Setenv("GOOGLE_MAPS_API_KEY", "")
 	path := filepath.Join(t.TempDir(), "scraper")
 	script := `#!/bin/sh
+include_contacts=false
 while [ "$#" -gt 0 ]; do
+ if [ "$1" = "-email" ]; then include_contacts=true; fi
  if [ "$1" = "-results" ]; then shift; output="$1"; fi
  shift
 done
+if [ "$include_contacts" = false ]; then
+ printf '%s\n' '{"title":"Kafe Contoh","place_id":"place-1","phone":"08123456789"}' > "$output"
+ exit 0
+fi
 printf '%s\n' '{"title":"Kafe Contoh","address":"Indramayu","category":"Kafe","place_id":"place-1","phone":"08123456789","web_site":"https://example.com","emails":["hi@example.com"],"social_links":["https://instagram.com/kafe"]}' > "$output"
 `
 	if err := os.WriteFile(path, []byte(script), 0700); err != nil {
@@ -73,6 +79,10 @@ printf '%s\n' '{"title":"Kafe Contoh","address":"Indramayu","category":"Kafe","p
 		AssertJSONPath("businesses.0.website", "https://example.com").
 		AssertJSONPath("businesses.0.instagram", "https://instagram.com/kafe").
 		AssertJSONPath("businesses.0.email", "hi@example.com")
+	admin.PostJSON("/tio-admin/find-businesses/search", map[string]any{"query": "cafe", "location": "Indramayu", "includeContacts": false}).
+		AssertOK().AssertJSONCount("businesses", 1).
+		AssertJSONPath("businesses.0.phone", "08123456789").
+		AssertJSONMissingPath("businesses.0.email")
 }
 
 func TestBusinessSearchScraperReportsBrowserFailure(t *testing.T) {

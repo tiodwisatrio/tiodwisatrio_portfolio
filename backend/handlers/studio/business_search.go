@@ -28,8 +28,9 @@ const googlePlacesSearchURL = "https://places.googleapis.com/v1/places:searchTex
 const publicOverpassURL = "https://overpass-api.de/api/interpreter"
 
 type BusinessSearch struct {
-	Query    string `json:"query"`
-	Location string `json:"location"`
+	IncludeContacts *bool  `json:"includeContacts"`
+	Query           string `json:"query"`
+	Location        string `json:"location"`
 }
 
 func (f *BusinessSearch) Rules() validation.Rules {
@@ -83,9 +84,10 @@ type businessSearchPlace struct {
 
 func FindBusinesses(*web.Request) *web.Response {
 	return inertia.Render("Admin/FindBusinesses", inertia.Props{
-		"googlePlacesEnabled": strings.TrimSpace(os.Getenv("GOOGLE_MAPS_API_KEY")) != "" || strings.TrimSpace(os.Getenv("GOOGLE_MAPS_SCRAPER_PATH")) != "",
-		"aiAvailable":         strings.TrimSpace(os.Getenv("COMMANDCODE_API_KEY")) != "",
-		"websiteChecked":      strings.TrimSpace(os.Getenv("GOOGLE_MAPS_SCRAPER_PATH")) != "" || strings.TrimSpace(os.Getenv("GOOGLE_MAPS_API_KEY")) == "",
+		"googlePlacesEnabled":    strings.TrimSpace(os.Getenv("GOOGLE_MAPS_API_KEY")) != "" || strings.TrimSpace(os.Getenv("GOOGLE_MAPS_SCRAPER_PATH")) != "",
+		"aiAvailable":            strings.TrimSpace(os.Getenv("COMMANDCODE_API_KEY")) != "",
+		"contactLookupAvailable": strings.TrimSpace(os.Getenv("GOOGLE_MAPS_SCRAPER_PATH")) != "",
+		"websiteChecked":         strings.TrimSpace(os.Getenv("GOOGLE_MAPS_SCRAPER_PATH")) != "" || strings.TrimSpace(os.Getenv("GOOGLE_MAPS_API_KEY")) == "",
 	})
 }
 

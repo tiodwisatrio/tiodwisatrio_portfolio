@@ -50,7 +50,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Put("/tio-admin/templates/{template}", studio.SaveTemplate)
 		route.Delete("/tio-admin/templates/{template}", studio.DeleteTemplate)
 		route.Get("/tio-admin/find-businesses", studio.FindBusinesses)
-		route.Post("/tio-admin/find-businesses/search", studio.SearchBusinesses).Timeout(30 * time.Second)
+		route.Post("/tio-admin/find-businesses/search", studio.SearchBusinesses).Timeout(50 * time.Second)
 		route.Post("/tio-admin/find-businesses/analyze", studio.AnalyzeBusiness).Timeout(50 * time.Second)
 		route.Get("/tio-admin/leads/{lead}/edit", studio.Management("leads", "edit"))
 		route.Post("/tio-admin/leads", studio.SaveLead)
