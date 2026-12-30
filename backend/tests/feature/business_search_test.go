@@ -2,6 +2,8 @@ package feature_test
 
 import (
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -15,6 +17,7 @@ const placesSearchURL = "https://places.googleapis.com/v1/places:searchText"
 const overpassURL = "https://overpass.example.test/api/interpreter"
 
 func TestBusinessSearch(t *testing.T) {
+	t.Setenv("GOOGLE_MAPS_SCRAPER_PATH", "")
 	t.Setenv("GOOGLE_MAPS_API_KEY", "test-placeholder")
 	client := tests.New(t)
 	places := httpclienttest.New(client).PreventStrayRequests().
@@ -44,7 +47,32 @@ func TestBusinessSearch(t *testing.T) {
 	})
 }
 
+func TestBusinessSearchScraper(t *testing.T) {
+	t.Setenv("GOOGLE_MAPS_API_KEY", "")
+	path := filepath.Join(t.TempDir(), "scraper")
+	script := `#!/bin/sh
+while [ "$#" -gt 0 ]; do
+ if [ "$1" = "-results" ]; then shift; output="$1"; fi
+ shift
+done
+printf '%s\n' '{"title":"Kafe Contoh","address":"Indramayu","category":"Kafe","place_id":"place-1"}' > "$output"
+`
+	if err := os.WriteFile(path, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GOOGLE_MAPS_SCRAPER_PATH", path)
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	admin := client.ActingAs(&user)
+	admin.Get("/tio-admin/find-businesses").AssertOK().AssertProp("googlePlacesEnabled", true)
+	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "cafe", "location": "Indramayu"}).
+		AssertOK().AssertJSONCount("businesses", 1).
+		AssertJSONPath("businesses.0.displayName.text", "Kafe Contoh").
+		AssertJSONPath("businesses.0.id", "place-1")
+}
+
 func TestBusinessSearchFree(t *testing.T) {
+	t.Setenv("GOOGLE_MAPS_SCRAPER_PATH", "")
 	t.Setenv("GOOGLE_MAPS_API_KEY", "")
 	t.Setenv("OSM_OVERPASS_URL", overpassURL)
 	client := tests.New(t)
@@ -67,7 +95,7 @@ func TestBusinessSearchFree(t *testing.T) {
 	})
 	overpass.AssertSent(func(req *httpclienttest.Request) bool {
 		query, _ := req.Data()["data"].(string)
-		return strings.Contains(query, `["name"~"Studio Keramik",i]`)
+		return strings.Contains(query, `["name"~"studio.*keramik",i]`)
 	})
 }
 
@@ -100,6 +128,7 @@ func TestBusinessAnalysis(t *testing.T) {
 }
 
 func TestBusinessProvidersUnavailable(t *testing.T) {
+	t.Setenv("GOOGLE_MAPS_SCRAPER_PATH", "")
 	t.Setenv("GOOGLE_MAPS_API_KEY", "")
 	t.Setenv("COMMANDCODE_API_KEY", "")
 	client := tests.New(t)
@@ -116,4 +145,16 @@ func TestBusinessProvidersUnavailable(t *testing.T) {
 	t.Setenv("GOOGLE_MAPS_API_KEY", "test-placeholder")
 	admin.PostJSON("/tio-admin/find-businesses/search", query).AssertStatus(http.StatusBadGateway)
 	places.AssertSentCount(1)
+}
+
+func TestBusinessSearchScraperIntegration(t *testing.T) {
+	path := os.Getenv("SCRAPER_INTEGRATION_PATH")
+	if path == "" {
+		t.Skip("set SCRAPER_INTEGRATION_PATH to test a locally installed scraper")
+	}
+	t.Setenv("GOOGLE_MAPS_API_KEY", "")
+	t.Setenv("GOOGLE_MAPS_SCRAPER_PATH", path)
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	client.ActingAs(&user).PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "cafe", "location": "Indramayu"}).AssertOK()
 }

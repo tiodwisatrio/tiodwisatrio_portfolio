@@ -78,7 +78,7 @@ type businessSearchPlace struct {
 
 func FindBusinesses(*web.Request) *web.Response {
 	return inertia.Render("Admin/FindBusinesses", inertia.Props{
-		"googlePlacesEnabled": strings.TrimSpace(os.Getenv("GOOGLE_MAPS_API_KEY")) != "",
+		"googlePlacesEnabled": strings.TrimSpace(os.Getenv("GOOGLE_MAPS_API_KEY")) != "" || strings.TrimSpace(os.Getenv("GOOGLE_MAPS_SCRAPER_PATH")) != "",
 		"aiAvailable":         strings.TrimSpace(os.Getenv("COMMANDCODE_API_KEY")) != "",
 	})
 }
@@ -89,13 +89,17 @@ func SearchBusinesses(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	key := strings.TrimSpace(os.Getenv("GOOGLE_MAPS_API_KEY"))
-	if key == "" && form.Location == "" {
+	scraper := strings.TrimSpace(os.Getenv("GOOGLE_MAPS_SCRAPER_PATH"))
+	if key == "" && scraper == "" && form.Location == "" {
 		return businessError(http.StatusUnprocessableEntity, "Isi nama kota, kabupaten, atau kecamatan untuk pencarian gratis.")
 	}
 
 	user := models.CurrentUser(r)
 	if _, err := rate.Attempt(r, fmt.Sprintf("maps-business-search:%d", user.ID), rate.PerMinute(5)); err != nil {
 		return web.Fail(err)
+	}
+	if scraper != "" {
+		return searchMapsScraper(r, form, scraper)
 	}
 	if key == "" {
 		return searchOpenStreetMap(r, form)
