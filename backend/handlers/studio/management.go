@@ -38,6 +38,10 @@ func (f *ServiceForm) Rules() validation.Rules {
 }
 
 type LeadForm struct {
+	Phone        *string `json:"phone"`
+	Whatsapp     *string `json:"whatsapp"`
+	Instagram    *string `json:"instagram"`
+	Email        *string `json:"email"`
 	BusinessType *string `json:"business_type"`
 	Location     *string `json:"location"`
 	Website      *string `json:"website"`
@@ -53,7 +57,7 @@ type LeadForm struct {
 }
 
 func (f *LeadForm) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.BusinessType, rule.Max(255)), rule.Field(&f.Location, rule.Max(255)), rule.Field(&f.Website, rule.Max(2048)), rule.Field(&f.Opportunity, rule.Max(255)), rule.Field(&f.Channel, rule.In("whatsapp", "email", "instagram", "telepon", "langsung", "lainnya")), rule.Field(&f.Name, rule.Required, rule.Max(255)), rule.Field(&f.Contact, rule.Max(255)), rule.Field(&f.Source, rule.Max(255)), rule.Field(&f.Needs, rule.Max(5000)), rule.Field(&f.Status, rule.Required, rule.In("baru", "dihubungi", "penawaran", "menang", "hilang")), rule.Field(&f.Notes, rule.Max(5000)))
+	return validation.For(f, rule.Field(&f.Phone, rule.Max(255)), rule.Field(&f.Whatsapp, rule.Max(255)), rule.Field(&f.Instagram, rule.Max(255)), rule.Field(&f.Email, rule.Max(255)), rule.Field(&f.BusinessType, rule.Max(255)), rule.Field(&f.Location, rule.Max(255)), rule.Field(&f.Website, rule.Max(2048)), rule.Field(&f.Opportunity, rule.Max(255)), rule.Field(&f.Channel, rule.In("whatsapp", "email", "instagram", "telepon", "langsung", "lainnya")), rule.Field(&f.Name, rule.Required, rule.Max(255)), rule.Field(&f.Contact, rule.Max(255)), rule.Field(&f.Source, rule.Max(255)), rule.Field(&f.Needs, rule.Max(5000)), rule.Field(&f.Status, rule.Required, rule.In("baru", "dihubungi", "penawaran", "menang", "hilang")), rule.Field(&f.Notes, rule.Max(5000)))
 }
 func validDate(value string) bool { _, err := time.Parse("2006-01-02", value); return err == nil }
 
@@ -207,6 +211,7 @@ func SaveLead(r *web.Request) *web.Response {
 	item.Opportunity = f.Opportunity
 	item.Channel = f.Channel
 	item.Contact = f.Contact
+	item.Phone, item.Whatsapp, item.Instagram, item.Email = f.Phone, f.Whatsapp, f.Instagram, f.Email
 	item.Source = f.Source
 	item.Needs = f.Needs
 	item.Status = f.Status

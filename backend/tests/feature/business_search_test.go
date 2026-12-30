@@ -27,7 +27,7 @@ func TestBusinessSearch(t *testing.T) {
 	input := map[string]any{"query": "bengkel motor listrik", "location": "Dago, Bandung"}
 
 	client.PostJSON("/tio-admin/find-businesses/search", input).AssertUnauthorized()
-	admin.Get("/tio-admin/find-businesses").AssertOK().AssertInertia("Admin/FindBusinesses").AssertProp("googlePlacesEnabled", true)
+	admin.Get("/tio-admin/find-businesses").AssertOK().AssertInertia("Admin/FindBusinesses").AssertProp("googlePlacesEnabled", true).AssertProp("websiteChecked", false)
 	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": " "}).AssertStatus(http.StatusUnprocessableEntity)
 	admin.PostJSON("/tio-admin/find-businesses/search", input).
 		AssertOK().
@@ -55,7 +55,7 @@ while [ "$#" -gt 0 ]; do
  if [ "$1" = "-results" ]; then shift; output="$1"; fi
  shift
 done
-printf '%s\n' '{"title":"Kafe Contoh","address":"Indramayu","category":"Kafe","place_id":"place-1"}' > "$output"
+printf '%s\n' '{"title":"Kafe Contoh","address":"Indramayu","category":"Kafe","place_id":"place-1","phone":"08123456789","web_site":"https://example.com","emails":["hi@example.com"],"social_links":["https://instagram.com/kafe"]}' > "$output"
 `
 	if err := os.WriteFile(path, []byte(script), 0700); err != nil {
 		t.Fatal(err)
@@ -64,11 +64,36 @@ printf '%s\n' '{"title":"Kafe Contoh","address":"Indramayu","category":"Kafe","p
 	client := tests.New(t)
 	user := client.Create(factories.User)
 	admin := client.ActingAs(&user)
-	admin.Get("/tio-admin/find-businesses").AssertOK().AssertProp("googlePlacesEnabled", true)
+	admin.Get("/tio-admin/find-businesses").AssertOK().AssertProp("googlePlacesEnabled", true).AssertProp("websiteChecked", true)
 	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "cafe", "location": "Indramayu"}).
 		AssertOK().AssertJSONCount("businesses", 1).
 		AssertJSONPath("businesses.0.displayName.text", "Kafe Contoh").
-		AssertJSONPath("businesses.0.id", "place-1")
+		AssertJSONPath("businesses.0.id", "place-1").
+		AssertJSONPath("businesses.0.phone", "08123456789").
+		AssertJSONPath("businesses.0.website", "https://example.com").
+		AssertJSONPath("businesses.0.instagram", "https://instagram.com/kafe").
+		AssertJSONPath("businesses.0.email", "hi@example.com")
+}
+
+func TestBusinessSearchScraperReportsBrowserFailure(t *testing.T) {
+	t.Setenv("GOOGLE_MAPS_API_KEY", "")
+	path := filepath.Join(t.TempDir(), "scraper")
+	script := `#!/bin/sh
+while [ "$#" -gt 0 ]; do
+ if [ "$1" = "-results" ]; then shift; output="$1"; fi
+ shift
+done
+: > "$output"
+printf '%s\n' '{"level":"error","status":"failed","message":"browser failed"}' >&2
+exit 0
+`
+	if err := os.WriteFile(path, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GOOGLE_MAPS_SCRAPER_PATH", path)
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	client.ActingAs(&user).PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "cafe", "location": "Yogyakarta"}).AssertStatus(http.StatusBadGateway)
 }
 
 func TestBusinessSearchFree(t *testing.T) {
@@ -77,15 +102,17 @@ func TestBusinessSearchFree(t *testing.T) {
 	t.Setenv("OSM_OVERPASS_URL", overpassURL)
 	client := tests.New(t)
 	overpass := httpclienttest.New(client).PreventStrayRequests().
-		Respond(overpassURL, httpclienttest.Text(`{"elements":[{"id":42,"type":"node","tags":{"name":"Dapur Contoh","craft":"caterer","addr:street":"Jalan Contoh"}}]}`))
+		Respond(overpassURL, httpclienttest.Text(`{"elements":[{"id":42,"type":"node","tags":{"name":"Dapur Contoh","craft":"caterer","addr:street":"Jalan Contoh","phone":"08123456789","website":"https://example.com"}}]}`))
 	user := client.Create(factories.User)
 	admin := client.ActingAs(&user)
 
-	admin.Get("/tio-admin/find-businesses").AssertOK().AssertInertia("Admin/FindBusinesses").AssertProp("googlePlacesEnabled", false)
+	admin.Get("/tio-admin/find-businesses").AssertOK().AssertInertia("Admin/FindBusinesses").AssertProp("googlePlacesEnabled", false).AssertProp("websiteChecked", true)
 	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "katering"}).AssertStatus(http.StatusUnprocessableEntity)
 	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "katering", "location": "Kota Bandung"}).
 		AssertOK().AssertJSONPath("businesses.0.displayName.text", "Dapur Contoh").
-		AssertJSONPath("businesses.0.sourceUrl", "https://www.openstreetmap.org/node/42")
+		AssertJSONPath("businesses.0.sourceUrl", "https://www.openstreetmap.org/node/42").
+		AssertJSONPath("businesses.0.phone", "08123456789").
+		AssertJSONPath("businesses.0.website", "https://example.com")
 	admin.PostJSON("/tio-admin/find-businesses/search", map[string]string{"query": "Studio Keramik", "location": "Kota Bandung"}).AssertOK()
 
 	overpass.AssertSentCount(2)

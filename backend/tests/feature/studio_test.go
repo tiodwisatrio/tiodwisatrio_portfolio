@@ -76,3 +76,28 @@ func TestStudioWorkflow(t *testing.T) {
 	admin.From("/tio-admin/clients").Delete("/tio-admin/clients/1").AssertInvalid("delete")
 	admin.From("/tio-admin/projects").Delete("/tio-admin/projects/1").AssertInvalid("delete")
 }
+
+func TestLeadContactDetails(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User)
+	admin := client.ActingAs(&user)
+	admin.Post("/tio-admin/leads", url.Values{
+		"name": {"Kafe Contoh"}, "status": {"baru"}, "contact": {"Kontak lama"},
+		"phone": {"021123456"}, "whatsapp": {"08123456789"},
+		"instagram": {"@kafecontoh"}, "email": {"halo@example.com"},
+	}).AssertRedirect("/tio-admin/leads")
+	leads, err := model.Query[models.Lead]().Get(client.Context())
+	if err != nil || len(leads) != 1 {
+		t.Fatalf("leads: %v %v", leads, err)
+	}
+	lead := leads[0]
+	if lead.Contact == nil || *lead.Contact != "Kontak lama" || lead.Phone == nil || *lead.Phone != "021123456" || lead.Whatsapp == nil || *lead.Whatsapp != "08123456789" || lead.Instagram == nil || *lead.Instagram != "@kafecontoh" || lead.Email == nil || *lead.Email != "halo@example.com" {
+		t.Fatalf("contact details were not saved: %+v", lead)
+	}
+	admin.Put("/tio-admin/leads/1", url.Values{"name": {"Kafe Contoh"}, "status": {"baru"}, "contact": {"Kontak lama"}, "phone": {"021123456"}, "whatsapp": {"08123456789"}, "instagram": {"@kafecontoh"}, "email": {"baru@example.com"}}).AssertRedirect("/tio-admin/leads")
+	updated, err := model.Query[models.Lead]().Find(client.Context(), lead.ID)
+	if err != nil || updated.Email == nil || *updated.Email != "baru@example.com" || updated.Contact == nil || *updated.Contact != "Kontak lama" {
+		t.Fatalf("updated lead: %+v, %v", updated, err)
+	}
+	admin.Get("/tio-admin/leads/1").AssertOK().AssertProp("lead.email", "baru@example.com")
+}

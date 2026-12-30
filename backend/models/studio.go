@@ -70,6 +70,10 @@ type Service struct {
 	UpdatedAt  time.Time `json:"updated_at"`
 }
 type Lead struct {
+	Phone        *string   `json:"phone"`
+	Whatsapp     *string   `json:"whatsapp"`
+	Instagram    *string   `json:"instagram"`
+	Email        *string   `json:"email"`
 	BusinessType *string   `json:"business_type"`
 	Location     *string   `json:"location"`
 	Website      *string   `json:"website"`

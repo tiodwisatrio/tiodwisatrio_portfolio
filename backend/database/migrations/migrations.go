@@ -18,4 +18,5 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000009_add_lead_research", Run: addLeadResearch},
 	{Name: "2026_12_28_000010_create_lead_activities", Run: createLeadActivities},
 	{Name: "2026_12_28_000011_create_outreach_templates", Run: createOutreachTemplates},
+	{Name: "2026_12_30_000012_add_lead_contact_details", Run: addLeadContactDetails},
 }
