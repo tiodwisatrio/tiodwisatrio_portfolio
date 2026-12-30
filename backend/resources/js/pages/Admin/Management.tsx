@@ -3,7 +3,7 @@ import { useState } from 'react';
 import AdminLayout from '../../layouts/AdminLayout';
 
 type Page = 'invoices' | 'services' | 'leads';
-type Item = { id: number; project_id?: number; client_id?: number; number?: string; amount?: number; due_date?: string; expiry_date?: string; cost?: number; name?: string; kind?: string; status: string; contact?: string; source?: string; needs?: string; follow_up_date?: string; notes?: string; business_type?: string | null; location?: string | null; website?: string | null; opportunity?: string | null; channel?: string | null };
+type Item = { id: number; project_id?: number; client_id?: number; number?: string; amount?: number; due_date?: string; expiry_date?: string; cost?: number; name?: string; kind?: string; status: string; contact?: string | null; phone?: string | null; whatsapp?: string | null; instagram?: string | null; email?: string | null; source?: string; needs?: string; follow_up_date?: string; notes?: string; business_type?: string | null; location?: string | null; website?: string | null; opportunity?: string | null; channel?: string | null };
 type Activity = { lead_id: number; channel: string; result: string };
 type Props = { activities?: Activity[]; today: string; page: Page; mode: 'index' | 'create' | 'edit'; items?: Item[]; editing: Item | null; clients: { id: number; name: string }[]; projects: { id: number; name: string; client_id: number }[] };
 const titles: Record<Page,string> = { invoices: 'Invoice', services: 'Layanan', leads: 'Prospek' };
@@ -20,7 +20,7 @@ export default function Management({ page, mode, items = [], editing, clients, p
     const base = `/tio-admin/${page}`;
     const clientName = (id?: number) => clients.find(c => c.id === id)?.name ?? '-';
     const projectName = (id?: number) => projects.find(p => p.id === id)?.name ?? '-';
-    const rows = items.filter(item => (!filter || item.status === filter) && (!dueOnly || (item.follow_up_date && item.follow_up_date <= today && !['menang', 'hilang'].includes(item.status))) && [item.name, item.number, item.contact, item.source, item.business_type, item.location, item.website, item.opportunity, clientName(item.client_id), projectName(item.project_id)].some(v => v?.toLowerCase().includes(search.toLowerCase())));
+    const rows = items.filter(item => (!filter || item.status === filter) && (!dueOnly || (item.follow_up_date && item.follow_up_date <= today && !['menang', 'hilang'].includes(item.status))) && [item.name, item.number, item.contact, item.phone, item.whatsapp, item.instagram, item.email, item.source, item.business_type, item.location, item.website, item.opportunity, clientName(item.client_id), projectName(item.project_id)].some(v => v?.toLowerCase().includes(search.toLowerCase())));
     const sources = Array.from(new Set(items.map(item => item.source?.trim()).filter((source): source is string => Boolean(source))));
     const channels: Record<string, string> = { whatsapp: 'WhatsApp', email: 'Email', instagram: 'Instagram', telepon: 'Telepon', langsung: 'Langsung', lainnya: 'Lainnya' };
     return <AdminLayout title={titles[page]}>
@@ -51,7 +51,11 @@ export default function Management({ page, mode, items = [], editing, clients, p
             </>}
             {page === 'leads' && <>
                 <Field label="Nama" name="name" value={editing?.name} required errors={errors} />
-                <Field label="Kontak" name="contact" value={editing?.contact} errors={errors} />
+                <Field label="Kontak lama / lainnya" name="contact" value={editing?.contact} errors={errors} />
+                <Field label="Nomor telepon" name="phone" value={editing?.phone} type="tel" errors={errors} />
+                <Field label="WhatsApp" name="whatsapp" value={editing?.whatsapp} errors={errors} />
+                <Field label="Instagram" name="instagram" value={editing?.instagram} errors={errors} />
+                <Field label="Email" name="email" value={editing?.email} type="email" errors={errors} />
                 <Field label="Bidang usaha" name="business_type" value={editing?.business_type} errors={errors} />
                 <Field label="Lokasi" name="location" value={editing?.location} errors={errors} />
                 <Field label="Website saat ini" name="website" value={editing?.website} errors={errors} />
@@ -69,7 +73,7 @@ export default function Management({ page, mode, items = [], editing, clients, p
             <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table className="w-full min-w-[650px] text-left text-sm"><thead className="bg-slate-50"><tr>{(page === 'invoices' ? ['Nomor','Proyek','Jumlah','Jatuh tempo','Status'] : page === 'services' ? ['Layanan','Klien','Jenis','Berakhir','Status'] : ['Nama','Kontak','Sumber','Follow-up','Status']).map(h => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}<th className="px-4 py-3 font-medium">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map(item => <tr key={item.id}>
                 {page === 'invoices' && <><Cell><Link href={`${base}/${item.id}`} className="font-medium text-blue-700 hover:underline">{item.number}</Link></Cell><Cell>{projectName(item.project_id)}</Cell><Cell>{money(item.amount ?? 0)}</Cell><Cell>{item.due_date}</Cell></>}
                 {page === 'services' && <><Cell>{item.name}</Cell><Cell>{clientName(item.client_id)}</Cell><Cell>{kinds[item.kind ?? '']}</Cell><Cell>{item.expiry_date}</Cell></>}
-                {page === 'leads' && <><Cell><Link href={`${base}/${item.id}`} className="font-medium text-blue-700 hover:underline">{item.name}</Link></Cell><Cell>{item.contact || '-'}</Cell><Cell>{item.source || '-'}</Cell><Cell>{item.follow_up_date || '-'}</Cell></>}
+                {page === 'leads' && <><Cell><Link href={`${base}/${item.id}`} className="font-medium text-blue-700 hover:underline">{item.name}</Link></Cell><Cell>{item.phone || item.whatsapp || item.email || item.instagram || item.contact || '-'}</Cell><Cell>{item.source || '-'}</Cell><Cell>{item.follow_up_date || '-'}</Cell></>}
                 <Cell>{states[page][item.status]}</Cell><td className="whitespace-nowrap px-4 py-3"><Link href={`${base}/${item.id}/edit`} className="mr-4 text-blue-700">Ubah</Link><button type="button" onClick={() => { if (window.confirm(`Hapus ${titles[page].toLowerCase()} ini?`)) router.delete(`${base}/${item.id}`, { preserveScroll: true }); }} className="text-red-700">Hapus</button></td></tr>)}</tbody></table>{rows.length === 0 && <p className="p-5 text-sm text-slate-500">Tidak ada data.</p>}</div>
         </>}
     </AdminLayout>;

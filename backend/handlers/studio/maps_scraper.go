@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"io"
 	"log"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,6 +17,23 @@ import (
 )
 
 var scraperSlots = make(chan struct{}, 1)
+
+type scraperLog struct {
+	tail   string
+	failed bool
+}
+
+func (l *scraperLog) Write(p []byte) (int, error) {
+	text := l.tail + string(p)
+	if strings.Contains(text, `"level":"error"`) || strings.Contains(text, `"status":"failed"`) {
+		l.failed = true
+	}
+	if len(text) > 128 {
+		text = text[len(text)-128:]
+	}
+	l.tail = text
+	return len(p), nil
+}
 
 func searchMapsScraper(r *web.Request, form BusinessSearch, binary string) *web.Response {
 	select {
@@ -36,11 +54,13 @@ func searchMapsScraper(r *web.Request, form BusinessSearch, binary string) *web.
 	}
 	ctx, cancel := context.WithTimeout(r, 90*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, binary, "-input", input, "-results", output, "-json", "-depth", "1", "-c", "1", "-lang", "id", "-exit-on-inactivity", "30s")
+	cmd := exec.CommandContext(ctx, binary, "-input", input, "-results", output, "-json", "-email", "-depth", "1", "-c", "1", "-lang", "id", "-exit-on-inactivity", "30s")
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME"), "TMPDIR=" + os.TempDir(), "DISABLE_TELEMETRY=1"}
 	if browserPath := os.Getenv("PLAYWRIGHT_BROWSERS_PATH"); browserPath != "" {
 		cmd.Env = append(cmd.Env, "PLAYWRIGHT_BROWSERS_PATH="+browserPath)
 	}
+	scraperOutput := &scraperLog{}
+	cmd.Stdout, cmd.Stderr = scraperOutput, scraperOutput
 	if err := cmd.Run(); err != nil {
 		log.Printf("Business search scraper failed: %v", err)
 		return businessError(502, "Pencarian Google Maps gagal. Pastikan scraper dan browser terpasang, lalu coba lagi.")
@@ -50,10 +70,14 @@ func searchMapsScraper(r *web.Request, form BusinessSearch, binary string) *web.
 		return businessError(502, "Hasil pencarian tidak dapat dibaca.")
 	}
 	type scraperPlace struct {
-		Title    string `json:"title"`
-		Address  string `json:"address"`
-		Category string `json:"category"`
-		PlaceID  string `json:"place_id"`
+		Title       string   `json:"title"`
+		Address     string   `json:"address"`
+		Category    string   `json:"category"`
+		PlaceID     string   `json:"place_id"`
+		Phone       string   `json:"phone"`
+		Website     string   `json:"web_site"`
+		Emails      []string `json:"emails"`
+		SocialLinks []string `json:"social_links"`
 	}
 	results := []scraperPlace{}
 	decoder := json.NewDecoder(bytes.NewReader(data))
@@ -80,13 +104,33 @@ func searchMapsScraper(r *web.Request, form BusinessSearch, binary string) *web.
 			results = append(results, place)
 		}
 	}
+	if len(results) == 0 && scraperOutput.failed {
+		log.Print("Business search scraper reported a failed job; check browser installation and system dependencies")
+		return businessError(502, "Pencarian Google Maps gagal. Periksa instalasi browser dan dependensi server.")
+	}
 	places := make([]businessSearchPlace, 0, 10)
 	for _, result := range results {
 		if strings.TrimSpace(result.Title) == "" || strings.TrimSpace(result.PlaceID) == "" {
 			continue
 		}
-		place := businessSearchPlace{ID: result.PlaceID, Address: result.Address}
+		place := businessSearchPlace{ID: result.PlaceID, Address: result.Address, Phone: result.Phone, Website: result.Website}
 		place.DisplayName.Text, place.TypeName.Text = result.Title, result.Category
+		if len(result.Emails) > 0 {
+			place.Email = result.Emails[0]
+		}
+		for _, candidate := range append(result.SocialLinks, result.Website) {
+			parsed, err := url.Parse(candidate)
+			if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+				continue
+			}
+			host := strings.TrimPrefix(strings.ToLower(parsed.Hostname()), "www.")
+			if host == "instagram.com" && place.Instagram == "" {
+				place.Instagram = candidate
+			}
+			if (host == "wa.me" || host == "api.whatsapp.com") && place.Whatsapp == "" {
+				place.Whatsapp = candidate
+			}
+		}
 		places = append(places, place)
 		if len(places) == 10 {
 			break

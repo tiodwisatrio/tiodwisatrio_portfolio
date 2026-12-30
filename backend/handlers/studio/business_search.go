@@ -74,12 +74,18 @@ type businessSearchPlace struct {
 		Provider string `json:"provider"`
 	} `json:"attributions"`
 	SourceURL string `json:"sourceUrl,omitempty"`
+	Phone     string `json:"phone,omitempty"`
+	Website   string `json:"website,omitempty"`
+	Whatsapp  string `json:"whatsapp,omitempty"`
+	Instagram string `json:"instagram,omitempty"`
+	Email     string `json:"email,omitempty"`
 }
 
 func FindBusinesses(*web.Request) *web.Response {
 	return inertia.Render("Admin/FindBusinesses", inertia.Props{
 		"googlePlacesEnabled": strings.TrimSpace(os.Getenv("GOOGLE_MAPS_API_KEY")) != "" || strings.TrimSpace(os.Getenv("GOOGLE_MAPS_SCRAPER_PATH")) != "",
 		"aiAvailable":         strings.TrimSpace(os.Getenv("COMMANDCODE_API_KEY")) != "",
+		"websiteChecked":      strings.TrimSpace(os.Getenv("GOOGLE_MAPS_SCRAPER_PATH")) != "" || strings.TrimSpace(os.Getenv("GOOGLE_MAPS_API_KEY")) == "",
 	})
 }
 
@@ -206,6 +212,20 @@ area["boundary"="administrative"]["name"~%s,i]->.searchArea;
 		id := fmt.Sprintf("%s/%d", element.Type, element.ID)
 		place := businessSearchPlace{ID: id, SourceURL: "https://www.openstreetmap.org/" + id}
 		place.DisplayName.Text = element.Tags["name"]
+		place.Email = element.Tags["contact:email"]
+		if place.Email == "" {
+			place.Email = element.Tags["email"]
+		}
+		place.Instagram = element.Tags["contact:instagram"]
+		place.Whatsapp = element.Tags["contact:whatsapp"]
+		place.Phone = element.Tags["contact:phone"]
+		if place.Phone == "" {
+			place.Phone = element.Tags["phone"]
+		}
+		place.Website = element.Tags["contact:website"]
+		if place.Website == "" {
+			place.Website = element.Tags["website"]
+		}
 		place.Address = strings.TrimSpace(element.Tags["addr:street"] + " " + element.Tags["addr:housenumber"])
 		for _, key := range osmBusinessTags {
 			if value := element.Tags[key]; value != "" {

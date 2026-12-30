@@ -45,7 +45,7 @@ Workflow `.github/workflows/deploy-backend.yml` mengisi file `backend/.env` di V
 
 ### Pencarian dengan Google Maps Scraper (opsional)
 
-Pencarian ini menggunakan scraper pihak ketiga, bukan Places API. Google membatasi scraping dalam ketentuannya, dan hasil dapat berubah atau gagal jika Google membatasi akses. Pastikan penggunaannya sesuai ketentuan yang berlaku. Aplikasi menjalankan maksimal satu pencarian scraper sekaligus dan menampilkan hingga 10 hasil. Pencarian memakai mode browser, sehingga membutuhkan Chromium/Playwright dan resource server; hasil bisa memerlukan waktu lebih lama daripada API. Telemetri scraper dinonaktifkan.
+Pencarian ini menggunakan scraper pihak ketiga, bukan Places API. Google membatasi scraping dalam ketentuannya, dan hasil dapat berubah atau gagal jika Google membatasi akses. Pastikan penggunaannya sesuai ketentuan yang berlaku. Aplikasi menjalankan maksimal satu pencarian scraper sekaligus dan menampilkan hingga 10 hasil. Pencarian memakai mode browser, sehingga membutuhkan Chromium/Playwright dan resource server; hasil bisa memerlukan waktu lebih lama daripada API. Telemetri scraper dinonaktifkan. Untuk melengkapi email dan Instagram, scraper juga memeriksa website bisnis yang tersedia. Hasil kontak perlu diverifikasi, dan nomor telepon tidak otomatis dianggap sebagai WhatsApp. Pencarian ini dapat memakan waktu hingga 90 detik; sesuaikan timeout reverse proxy agar tidak memutus permintaan lebih awal.
 
 Untuk pemasangan, jalankan sebagai user yang menjalankan service backend (periksa `systemctl show tiodev-backend -p User -p WorkingDirectory` di VPS). Contoh Linux dengan Go dan Git tersedia:
 
